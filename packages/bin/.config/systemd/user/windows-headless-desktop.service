@@ -1,0 +1,13 @@
+[Unit]
+Description=Match the headless GNOME desktop to the Windows VM state
+ConditionHost=ncrmro-workstation
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/headless-desktop sync-vm
+Restart=on-failure
+RestartSec=15s
+
+[Install]
+WantedBy=default.target

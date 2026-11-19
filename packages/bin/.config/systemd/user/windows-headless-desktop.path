@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for Windows VM startup and shutdown
+ConditionHost=ncrmro-workstation
+
+[Path]
+PathChanged=/run/libvirt/qemu/windows11-restore.pid
+
+[Install]
+WantedBy=default.target

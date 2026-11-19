@@ -1,137 +1,84 @@
 #!/usr/bin/env bash
-# Manually start the workstation's software-rendered ChatGPT desktop over SSH.
+# Start a software-rendered GNOME desktop on the workstation for a remote RDP client.
 set -euo pipefail
 umask 077
 state="$HOME/.local/share/headless-desktop"
-case "${1:-start}" in
+runtime="${XDG_RUNTIME_DIR:?}/headless-desktop"
+shell_unit=headless-gnome-shell.service
+rdp_unit=gnome-remote-desktop-headless.service
+chat_unit=headless-gnome-chatgpt.service
+session_env=(-E XDG_CURRENT_DESKTOP=GNOME -E XDG_SESSION_TYPE=wayland -E WAYLAND_DISPLAY=gnome-headless)
+
+rdp_is_listening() {
+  local pid
+  pid=$(systemctl --user show "$rdp_unit" -p MainPID --value) || return 1
+  [[ -n "$pid" && "$pid" != 0 ]] && ss -H -ltnp 'sport = :3389' | grep -F "pid=$pid," >/dev/null
+}
+
+mkdir -p "$runtime" "$state"
+exec 9>"$runtime/lock"
+flock 9
+action=${1:-start}
+if [[ $action == sync-vm ]]; then
+  if [[ -e /run/libvirt/qemu/windows11-restore.pid ]]; then
+    action=start
+  elif systemctl --user is-active --quiet "$shell_unit"; then
+    action=stop
+  else
+    exit 0
+  fi
+fi
+case "$action" in
+  status) exec systemctl --user status "$shell_unit" "$rdp_unit" "$chat_unit" --no-pager ;;
   stop)
-    for unit in headless-rdp headless-vnc headless-chatgpt headless-desktop; do
-      if [[ $(systemctl --user show "$unit" -p LoadState --value) != not-found ]]; then
-        systemctl --user stop "$unit"
-      fi
+    grdctl --headless rdp disable
+    for unit in "$chat_unit" "$rdp_unit" "$shell_unit"; do
+      if systemctl --user is-active --quiet "$unit"; then systemctl --user stop "$unit"; fi
     done
     exit ;;
-  status) systemctl --user status headless-desktop.service headless-chatgpt.service headless-vnc.service headless-rdp.service --no-pager; exit ;;
   start) ;;
   *) echo 'Usage: headless-desktop [start|stop|status]' >&2; exit 2 ;;
 esac
-runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/headless-desktop"
-mkdir -p "$runtime"
-exec 9>"$runtime/lock"
-flock 9
-for binary in "$state/sway/bin/sway" "$state/wayvnc/bin/wayvnc" "$state/xrdp/bin/xrdp"; do
-  [[ -x "$binary" ]] || { echo "Missing dependency: $binary" >&2; exit 1; }
-done
-chmod 700 "$runtime"
-# Locally rooted packages survive Nix garbage collection.
-sway="$state/sway/bin/sway"
-if ! systemctl --user is-active --quiet headless-desktop.service; then
-  rm -f "$runtime/display"
-  cat > "$runtime/sway.conf" <<CONFIG
-output HEADLESS-1 mode 1920x1080
-output * bg #18202b solid_color
-seat seat0 fallback true
-xwayland disable
-exec sh -c 'printf "%s" "\$WAYLAND_DISPLAY" > "$runtime/display"'
-CONFIG
-  systemd-run --user --unit=headless-desktop --collect \
-    --setenv=WLR_BACKENDS=headless --setenv=WLR_RENDERER=pixman \
-    --setenv=WLR_LIBINPUT_NO_DEVICES=1 --setenv=XDG_SESSION_TYPE=wayland \
-    --setenv=XDG_CURRENT_DESKTOP=sway "$sway" --config "$runtime/sway.conf"
-fi
-for ((i=0; i<100; i++)); do
-  [[ -s "$runtime/display" ]] && break
-  sleep 0.1
-done
-if [[ ! -s "$runtime/display" ]]; then
-  echo 'Display readiness was not reported. Run headless-desktop stop, then headless-desktop to restart the temporary session.' >&2
-  exit 1
-fi
-display=$(cat "$runtime/display")
-if ! systemctl --user is-active --quiet headless-chatgpt.service; then
-systemd-run --user --unit=headless-chatgpt --collect \
-  --property=PartOf=headless-desktop.service \
-  --property=BindsTo=headless-desktop.service \
-  --setenv="WAYLAND_DISPLAY=$display" --setenv=XDG_SESSION_TYPE=wayland \
-  --setenv=XDG_CURRENT_DESKTOP=sway \
-  /run/current-system/sw/bin/chatgpt --ozone-platform=wayland --disable-gpu
-fi
-if [[ ! -s "$state/password" ]]; then
-  openssl rand -base64 6 > "$state/password"
-fi
+
+address=$(tailscale ip -4)
+[[ -n "$address" ]]
+if [[ ! -s "$state/password" ]]; then openssl rand -base64 24 > "$state/password"; fi
 if [[ ! -s "$state/cert.pem" || ! -s "$state/key.pem" ]]; then
   openssl req -x509 -newkey rsa:2048 -nodes -keyout "$state/key.pem" \
-    -out "$state/cert.pem" -days 3650 -subj /CN=headless-desktop 2>/dev/null
+    -out "$state/cert.pem" -days 3650 -subj /CN=headless-desktop
 fi
-address=$(tailscale ip -4) || address=
-[[ -n "$address" ]] || { echo 'Tailscale address unavailable.' >&2; exit 1; }
-cat > "$runtime/wayvnc.conf" <<CONFIG
-address=127.0.0.1
-port=5909
-enable_auth=true
-relax_encryption=true
-allow_broken_crypto=true
-username=$USER
-password=$(cat "$state/password")
-private_key_file=$state/key.pem
-certificate_file=$state/cert.pem
-CONFIG
-cat > "$runtime/xrdp.ini" <<CONFIG
-[Globals]
-ini_version=1
-fork=true
-port=tcp://$address:3389
-security_layer=tls
-certificate=$state/cert.pem
-key_file=$state/key.pem
-ssl_protocols=TLSv1.2, TLSv1.3
-keymaps_path=$state/xrdp/etc/xrdp
-xrdp_keyboard_ini=$state/xrdp/etc/xrdp/xrdp_keyboard.ini
-autorun=Headless
-allow_channels=true
-max_bpp=24
-allow_multimon=false
-use_fastpath=both
-bitmap_cache=true
-bitmap_compression=true
-[Logging]
-LogFile=$runtime/xrdp.log
-LogLevel=INFO
-EnableSyslog=false
-EnableConsole=true
-[Channels]
-cliprdr=true
-drdynvc=false
-[Headless]
-name=Headless Desktop
-lib=libvnc.so
-username=ask
-password=ask
-ip=127.0.0.1
-port=5909
-CONFIG
-if ! systemctl --user is-active --quiet headless-vnc.service; then
-  systemd-run --user --unit=headless-vnc --collect \
-    --property=BindsTo=headless-desktop.service \
-    --setenv="WAYLAND_DISPLAY=$display" \
-    "$state/wayvnc/bin/wayvnc" -C "$runtime/wayvnc.conf" -o HEADLESS-1 -f 15 -R 127.0.0.1 ::1
-fi
-if ! systemctl --user is-active --quiet headless-rdp.service; then
-  systemd-run --user --unit=headless-rdp --collect \
-    --property=BindsTo=headless-vnc.service \
-    "$state/xrdp/bin/xrdp" --nodaemon --config "$runtime/xrdp.ini"
-fi
-sleep 0.5
-for unit in headless-desktop headless-chatgpt headless-vnc headless-rdp; do
-  systemctl --user is-active --quiet "$unit" || {
-    echo "$unit failed; inspect journalctl --user -u $unit" >&2
+
+if ! systemctl --user is-active --quiet "$shell_unit"; then
+  if busctl --user --no-pager --acquired list | grep '^org.gnome.Shell ' >/dev/null; then
+    echo 'Another GNOME Shell session is active for this user.' >&2
     exit 1
-  }
-done
-echo "RDP: $address:3389 | Username: $USER"
-echo "Password file: $state/password"
-if [[ $(loginctl show-user "$(id -un)" -p Linger --value) == yes ]]; then
-  echo 'Desktop stays running after SSH or RDP disconnects.'
-else
-  echo 'User lingering is disabled; the desktop may stop after your last logout.'
+  fi
+  systemd-run --user --collect --unit="$shell_unit" "${session_env[@]}" \
+    -E LIBGL_ALWAYS_SOFTWARE=1 \
+    gnome-shell --wayland --headless --wayland-display=gnome-headless
 fi
+gdbus wait --session --timeout 20 org.gnome.Mutter.RemoteDesktop
+
+if ! rdp_is_listening; then
+  grdctl --headless rdp set-port 3389
+  grdctl --headless rdp disable-port-negotiation
+  grdctl --headless rdp set-tls-cert "$state/cert.pem"
+  grdctl --headless rdp set-tls-key "$state/key.pem"
+  grdctl --headless rdp set-credentials "$USER" "$(<"$state/password")"
+  grdctl --headless rdp disable-view-only
+  grdctl --headless rdp enable
+  systemctl --user restart "$rdp_unit"
+  deadline=$((SECONDS + 5))
+  until rdp_is_listening; do
+    if (( SECONDS >= deadline )); then
+      echo 'GNOME could not listen on port 3389. Check headless-desktop status.' >&2
+      exit 1
+    fi
+    sleep 0.1
+  done
+fi
+if ! systemctl --user is-active --quiet "$chat_unit"; then
+  systemd-run --user --collect --unit="$chat_unit" --property=BindsTo="$shell_unit" \
+    "${session_env[@]}" chatgpt --ozone-platform=wayland --disable-gpu
+fi
+echo "GNOME RDP: $address:3389 | Username: $USER"

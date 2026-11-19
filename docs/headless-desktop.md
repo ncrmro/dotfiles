@@ -1,31 +1,26 @@
-# Headless desktop on ncrmro-workstation
+# Connect to GNOME while Windows is running
 
-Run `headless-desktop` over SSH to start a software-rendered Sway desktop,
-ChatGPT, and RDP. `headless-desktop status` checks all four services;
-`headless-desktop stop` stops them. Startup is manual. Disconnecting SSH or
-RDP leaves the desktop running; rebooting stops it.
+Open the saved connection to `100.64.0.3:3389` in Windows App on your Mac
+over Tailscale. Sign in as `ncrmro` with the saved RDP password. You can
+retrieve it on the workstation with `cat ~/.local/share/headless-desktop/password`.
 
-Connect Microsoft Remote Desktop / Windows App on Mac or Windows to
-`100.64.0.3:3389` through the tailnet. Use username `ncrmro` and retrieve the
-separate password with `cat ~/.local/share/headless-desktop/password` over SSH.
-The TLS certificate is self-signed. The password was rotated during the rename
-from `dot-desktop`; replace any saved old password.
+ChatGPT starts with the desktop. To open Chrome, click the workspace
+indicator at the upper left, type `chrome`, and choose a profile.
+Disconnecting leaves your apps running. Shutting down Windows closes the
+headless desktop automatically so you can return to the physical Linux desktop.
 
-Use a single 1920x1080 screen and disable dynamic resolution in the client.
-The server uses 24-bit colour, classic RDP graphics, and a 15 FPS capture cap.
-Dynamic graphics/resizing previously caused high xrdp CPU usage and poor input
-responsiveness. Clipboard support through this bridge is limited.
+## Workstation setup
 
-Sway uses its headless backend and pixman software renderer. WayVNC listens
-only on IPv4/IPv6 loopback at port 5909; xrdp exposes TLS on the Tailscale
-address at port 3389. Legacy VNC authentication restricts the password to
-8 characters; generation uses 8 random base64 characters. Credentials and TLS
-keys stay outside Git in the private state directory. Runtime configuration
-and logs live under `$XDG_RUNTIME_DIR/headless-desktop`.
+With the `bin` package stowed and user lingering enabled for `ncrmro`,
+enable both user units once:
 
-The workstation has locally GC-rooted `sway`, `wayvnc`, and `xrdp` packages
-under `~/.local/share/headless-desktop/`. This command currently depends on
-those links and the installed `chatgpt`, `tailscale`, `openssl`, `flock`, and
-systemd tools. It does not install dependencies on a fresh host. The existing
-physical Hyprland RDP service also uses 3389: stop the headless desktop before
-switching to that service.
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now windows-headless-desktop.path windows-headless-desktop.service
+```
+
+The path unit watches the PID file for `windows11-restore`. The service
+checks the VM state at user-manager startup and whenever that file changes.
+GNOME listens on TCP 3389, which the workstation firewall allows over Tailscale.
+
+Run `headless-desktop status` to check GNOME, RDP, and ChatGPT.
