@@ -5,6 +5,8 @@ umask 077
 state="$HOME/.local/share/headless-desktop"
 runtime="${XDG_RUNTIME_DIR:?}/headless-desktop"
 shell_unit=headless-gnome-shell.service
+pipewire_unit=headless-gnome-pipewire.service
+wireplumber_unit=headless-gnome-wireplumber.service
 rdp_unit=gnome-remote-desktop-headless.service
 chat_unit=headless-gnome-chatgpt.service
 session_env=(-E XDG_CURRENT_DESKTOP=GNOME -E XDG_SESSION_TYPE=wayland -E WAYLAND_DISPLAY=gnome-headless)
@@ -29,10 +31,11 @@ if [[ $action == sync-vm ]]; then
   fi
 fi
 case "$action" in
-  status) exec systemctl --user status "$shell_unit" "$rdp_unit" "$chat_unit" --no-pager ;;
+  status)
+    exec systemctl --user status "$shell_unit" "$pipewire_unit" "$wireplumber_unit" "$rdp_unit" "$chat_unit" --no-pager ;;
   stop)
     grdctl --headless rdp disable
-    for unit in "$chat_unit" "$rdp_unit" "$shell_unit"; do
+    for unit in "$chat_unit" "$rdp_unit" "$shell_unit" "$wireplumber_unit" "$pipewire_unit"; do
       if systemctl --user is-active --quiet "$unit"; then systemctl --user stop "$unit"; fi
     done
     exit ;;
@@ -54,6 +57,9 @@ if ! systemctl --user is-active --quiet "$shell_unit"; then
     exit 1
   fi
   systemd-run --user --collect --unit="$shell_unit" "${session_env[@]}" \
+    --property=Requires="$pipewire_unit" --property=After="$pipewire_unit" \
+    -E PIPEWIRE_RUNTIME_DIR="$XDG_RUNTIME_DIR/headless-desktop-pipewire" \
+    -E PIPEWIRE_REMOTE=pipewire-0 \
     -E LIBGL_ALWAYS_SOFTWARE=1 \
     gnome-shell --wayland --headless --wayland-display=gnome-headless
 fi

@@ -1,0 +1,15 @@
+[Unit]
+Description=Private PipeWire graph for headless GNOME
+ConditionHost=ncrmro-workstation
+PartOf=headless-gnome-shell.service
+StopWhenUnneeded=yes
+
+[Service]
+RuntimeDirectory=headless-desktop-pipewire
+RuntimeDirectoryMode=0700
+Environment=PIPEWIRE_RUNTIME_DIR=%t/headless-desktop-pipewire
+Environment=PIPEWIRE_CONFIG_DIR=%h/.config/headless-desktop
+Environment=PIPEWIRE_CORE=pipewire-0
+ExecStart=/run/current-system/sw/bin/pipewire -c pipewire.conf
+ExecStartPost=/run/current-system/sw/bin/timeout 5 /run/current-system/sw/bin/bash -c 'until test -S "$$PIPEWIRE_RUNTIME_DIR/pipewire-0"; do sleep 0.1; done'
+Restart=on-failure

@@ -1,0 +1,15 @@
+[Unit]
+Description=Stream-linking policy for headless GNOME
+ConditionHost=ncrmro-workstation
+BindsTo=headless-gnome-pipewire.service
+After=headless-gnome-pipewire.service
+PartOf=headless-gnome-pipewire.service
+StopWhenUnneeded=yes
+
+[Service]
+Environment=PIPEWIRE_RUNTIME_DIR=%t/headless-desktop-pipewire
+Environment=PIPEWIRE_REMOTE=pipewire-0
+Environment=XDG_STATE_HOME=%t/headless-desktop-pipewire
+Environment=WIREPLUMBER_CONFIG_DIR=/run/current-system/sw/share/wireplumber
+ExecStart=/run/current-system/sw/bin/wireplumber --profile=policy
+Restart=on-failure

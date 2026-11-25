@@ -23,4 +23,8 @@ The path unit watches the PID file for `windows11-restore`. The service
 checks the VM state at user-manager startup and whenever that file changes.
 GNOME listens on TCP 3389, which the workstation firewall allows over Tailscale.
 
-Run `headless-desktop status` to check GNOME, RDP, and ChatGPT.
+Run `headless-desktop status` to check GNOME, its private PipeWire graph,
+RDP, and ChatGPT. The Windows GPU handoff stops the regular PipeWire stack.
+Headless screen sharing uses a separate user-only socket and a software
+driver. A policy-only WirePlumber instance connects the video streams
+without scanning for devices or starting a PulseAudio server.
