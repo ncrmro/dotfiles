@@ -1,0 +1,21 @@
+## Repos
+
+Repo's can be found in `~/repos/` and worktrees in `~/repos/.worktrees`. Use conventional branch prefixes, commits and PR titles, never use ! in PR title without confirming with a user that a breaking change would be released.
+
+- Fleet NixOS and Kubernetes config lives in `~/repos/ncrmro/ks-config`.
+- Its origin is Forgejo: [ncrmro/ks-config](https://git.ncrmro.com/ncrmro/ks-config).
+
+## AI gateway
+
+- Mark every model request from an eval, experiment or batch run as `evals`, so the AI gateway serves it after people and agent jobs ([priority order](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/docs/llm-inference-gateway-concurrency.md)).
+- Pi on the host: run `pi --evals` with the `ai-gateway` provider, e.g. `pi --evals -p "run the batch"`.
+- The `ncrmro/agents` action takes its name from the runner or the `AI_GATEWAY_CLIENT_NAME` Actions variable, never from a repo file.
+- Other callers, including Pi in a container or sandbox, send the header `Client-Name: evals`.
+
+## Searching repos
+
+Keep searches scoped and limit broad scans to reduce disk and CPU load.
+
+- Search one repo: `rg <pattern> ~/repos/<org>/<repo>`.
+- Across repos: `rg -j4 --max-filesize 1M -g '!.worktrees' <pattern> ~/repos/<org>`.
+  - Worktrees are skipped; search one directly: `rg <pattern> ~/repos/.worktrees/<name>`.

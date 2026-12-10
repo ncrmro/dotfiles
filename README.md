@@ -14,6 +14,7 @@ The layout lives under `packages/`, with one Stow package per tool:
 
 ```text
 packages/
+  agents/           .agents/AGENTS.md
   bin/              .local/bin/
   git/              .config/git/config
   ssh/              .ssh/config
@@ -30,6 +31,7 @@ zsh`. Enable Keystone Terminal or install its shared dotfiles tool first.
 ```shell
 ./install.sh
 ./install.sh git ssh
+./install.sh agents
 ./install.sh --check themes
 ```
 
