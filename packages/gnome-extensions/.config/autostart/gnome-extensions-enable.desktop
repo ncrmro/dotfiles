@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Enable Stowed GNOME Extensions
+Comment=Enable user GNOME Shell extensions stowed from dotfiles
+Exec=/bin/sh -c 'exec "$HOME/.local/bin/gnome-extensions-enable"'
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
