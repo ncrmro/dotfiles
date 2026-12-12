@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Enable all user GNOME Shell extensions present in ~/.local/share/gnome-shell/extensions.
+EXT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
+
+if [[ ! -d "$EXT_DIR" ]]; then
+  echo "No extensions directory found at $EXT_DIR" >&2
+  exit 1
+fi
+
+uuids=()
+for entry in "$EXT_DIR"/*; do
+  [[ -f "$entry/metadata.json" ]] || continue
+  uuids+=("'$(basename "$entry")'")
+done
+
+if (( ${#uuids[@]} == 0 )); then
+  echo "No extensions found in $EXT_DIR" >&2
+  exit 1
+fi
+
+joined="$(IFS=,; echo "${uuids[*]}")"
+gsettings set org.gnome.shell disable-user-extensions false
+gsettings set org.gnome.shell enabled-extensions "[$joined]"
+echo "Enabled GNOME extensions: [$joined]"
