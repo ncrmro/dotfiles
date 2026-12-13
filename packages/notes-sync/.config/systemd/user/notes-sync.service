@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync Obsidian/notes Git repository
+
+[Service]
+Type=oneshot
+Environment=SSH_AUTH_SOCK=%t/gcr/ssh
+ExecStart=%h/.local/bin/notes-sync

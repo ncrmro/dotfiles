@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+NOTES_DIR="${NOTES_DIR:-$HOME/notes}"
+NOTES_REPO="${NOTES_REPO:-ssh://forgejo@git.ncrmro.com:2222/ncrmro/notes.git}"
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/notes-sync/logs"
+TIMEOUT_SEC="${NOTES_SYNC_TIMEOUT:-15}"
+
+mkdir -p "$LOG_DIR"
+LOG_FILE="$LOG_DIR/$(date +%Y-%m-%d).log"
+
+log() {
+  printf '%s %s\n' "$(date -Is)" "$*" >> "$LOG_FILE"
+}
+
+run_git() {
+  timeout --signal=TERM "${TIMEOUT_SEC}s" git -C "$NOTES_DIR" "$@"
+}
+
+if [[ ! -d "$NOTES_DIR/.git" ]]; then
+  if ! timeout --signal=TERM "${TIMEOUT_SEC}s" git clone "$NOTES_REPO" "$NOTES_DIR" >> "$LOG_FILE" 2>&1; then
+    log "WARN: initial clone unavailable after ${TIMEOUT_SEC}s; continuing offline"
+    exit 0
+  fi
+  log "INFO: cloned notes repo into $NOTES_DIR"
+  exit 0
+fi
+
+# Commit any local vault edits before rebasing
+if [[ -n "$(git -C "$NOTES_DIR" status --porcelain)" ]]; then
+  git -C "$NOTES_DIR" add -A
+  git -C "$NOTES_DIR" commit -m "vault sync: $(hostname -s) $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$LOG_FILE" 2>&1 || true
+fi
+
+if ! run_git pull --rebase --autostash >> "$LOG_FILE" 2>&1; then
+  log "WARN: git pull unavailable or conflicted; continuing offline"
+  exit 0
+fi
+
+if ! run_git push >> "$LOG_FILE" 2>&1; then
+  log "WARN: git push unavailable after ${TIMEOUT_SEC}s; continuing offline"
+  exit 0
+fi
+
+log "INFO: synced $NOTES_DIR"
