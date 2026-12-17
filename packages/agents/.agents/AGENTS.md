@@ -6,6 +6,12 @@
 - Fleet NixOS and Kubernetes config lives in `~/repos/ncrmro/ks-config`.
 - Its origin is Forgejo: [ncrmro/ks-config](https://git.ncrmro.com/ncrmro/ks-config).
 
+## Ocean Kubernetes
+
+- On any provisioned host (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`), pass `--context ocean` explicitly:
+  - `kubectl --context ocean …` is read-only (`view`: no Secrets, mutations, exec, or port-forward).
+  - `sudo kubectl --context ocean …` is `cluster-admin` (via `/root/.kube/config`), allowing any of those hosts to deploy changes or grant short-term, narrowly scoped RBAC escalation for elevated agent work without SSHing to `ocean`.
+
 ## AI gateway
 
 - Mark every model request from an eval, experiment or batch run as `evals`, so the AI gateway serves it after people and agent jobs ([priority order](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/docs/llm-inference-gateway-concurrency.md)).
