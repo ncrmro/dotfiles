@@ -1,6 +1,7 @@
 ## Repos
 
-Repo's can be found in `~/repos/` and worktrees in `~/repos/.worktrees`. Use conventional branch prefixes, commits and PR titles, never use ! in PR title without confirming with a user that a breaking change would be released.
+- Canonical checkouts live in `~/repos/<owner>/<repo>` and must always stay clean on `main`; do all work in a worktree under `~/repos/.worktrees/<owner>/<repo>/<branch>`.
+- Use Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `chore`) consistently for branch/worktree names (`<type>/<slug>`), commit messages, and PR titles; never publish a release or mark a breaking change (`!` / `BREAKING CHANGE`) without explicit human confirmation.
 
 - Fleet NixOS and Kubernetes config lives in `~/repos/ncrmro/ks-config`.
 - Its origin is Forgejo: [ncrmro/ks-config](https://git.ncrmro.com/ncrmro/ks-config).
