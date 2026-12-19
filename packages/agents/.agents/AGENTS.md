@@ -1,3 +1,12 @@
+## Pull requests
+
+Own a pull request through agent review, fixes, and verified merge. Follow any explicit draft, human-review, or merge hold.
+
+1. Use a draft PR while the implementation, validation, or PR description is still in progress. Link the PR to the working thread when you open it. Once the current head and description are ready for review, mark any draft ready and confirm the repository's agent review has started or request it. Arrange an independent agent review if the repository has no automated reviewer.
+2. Read the current head, checks, submitted reviews, inline threads, PR comments, and merge requirements before waiting and on every wake, including a checks-only wake. Include feedback posted before the watch started. Address agent change requests in scope, reply with the fix or explain any disagreement, and push and validate the revision. Request re-review as needed and verify that review covers the resulting head and that blocking requests are cleared.
+3. Enable the host's normal auto-merge or merge queue when permitted. If the host does not enforce agent review, wait for that review and clear its blockers before enabling auto-merge. Preserve required checks and approvals. Where auto-merge is unavailable, use the normal merge path once the review and checks pass and merging is authorized.
+4. In T3, linking and watching are separate. When the next step depends on CI, review, approval, or queue progress, call `watch_pull_request` with `until: "merged"` if the PR is not already watched, then yield. On a wake, keep the existing watch while you act on anything you can resolve. If a human decision is needed, state exactly what is pending and leave the watch active. Close out after verifying the PR merged or reporting that it closed without merging.
+
 ## Repos
 
 - Canonical checkouts live in `~/repos/<owner>/<repo>` and must always stay clean on `main`; do all work in a worktree under `~/repos/.worktrees/<owner>/<repo>/<branch>`.
