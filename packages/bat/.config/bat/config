@@ -1,1 +1,1 @@
---map-syntax='/home/ncrmro/.config/ghostty/config:Ghostty Config'
+--map-syntax='*.ghostty:Ghostty Config'

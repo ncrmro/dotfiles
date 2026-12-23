@@ -24,7 +24,9 @@ Each Hyprland host adds one host package:
 ## Ghostty under Hyprland
 
 `packages/ghostty` stows `~/.config/ghostty/hyprland.ghostty` instead of
-`~/.config/ghostty/config` so GNOME sessions keep Ghostty's native defaults.
+`~/.config/ghostty/config` or `~/.config/ghostty/config.ghostty` so GNOME
+sessions keep Ghostty's native defaults (Ghostty reads both default filenames
+on every desktop).
 `packages/hyprland-common` installs `ghostty-hyprland` onto `~/.local/bin`, and
 Hyprland binds call `uwsm app -- ghostty-hyprland` (which passes
 `--gtk-single-instance=false --config-default-files=false --config-file=...`).
