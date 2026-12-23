@@ -70,13 +70,12 @@ return {
       },
     },
   },
-  {
-    "williamboman/mason-lspconfig.nvim",
-    opts = {
-      -- automatic_installation = { exclude = { "rubocop", "ruby-lsp" } },
-      automatic_installation = false,
-    },
-  },
+  -- Nix provisions LSPs and formatters on PATH (and Bundler owns project-local
+  -- Ruby tools). Disable Mason so LazyVim does not download non-NixOS binaries.
+  { "williamboman/mason.nvim", enabled = false },
+  { "williamboman/mason-lspconfig.nvim", enabled = false },
+  { "mason-org/mason.nvim", enabled = false },
+  { "mason-org/mason-lspconfig.nvim", enabled = false },
 
   {
     "neovim/nvim-lspconfig",

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+hypr_config="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/hyprland.ghostty"
+if [[ -f "${hypr_config}" ]]; then
+  exec ghostty --gtk-single-instance=false --config-default-files=false "--config-file=${hypr_config}" "$@"
+fi
+
+exec ghostty --gtk-single-instance=false "$@"

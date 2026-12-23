@@ -15,6 +15,9 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
+  -- Keep mutable plugin lock state out of the stowed dotfiles checkout so
+  -- runtime syncs do not dirty ~/repos/ncrmro/dotfiles or fail ks-config preflight.
+  lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
@@ -32,9 +35,9 @@ require("lazy").setup({
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = {
-    enabled = true, -- check for plugin updates periodically
-    notify = false, -- notify on update
-  }, -- automatically check for plugin updates
+    enabled = false, -- run :Lazy sync explicitly; keep startup offline-safe
+    notify = false,
+  },
   performance = {
     rtp = {
       -- disable some rtp plugins

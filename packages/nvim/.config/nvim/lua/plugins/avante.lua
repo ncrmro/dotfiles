@@ -1,5 +1,8 @@
 return {
   "yetone/avante.nvim",
+  -- Opt-in: disabled by default so core editing, Fugitive, Snacks, and LSPs
+  -- bootstrap cleanly without native build/API dependencies.
+  enabled = false,
   event = "VeryLazy",
   lazy = false,
   version = false, -- Set this to "*" to always pull the latest release version, or set it to false to update to the latest code changes.

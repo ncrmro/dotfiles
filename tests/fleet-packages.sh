@@ -268,7 +268,8 @@ printf 'ok: Zellij theme contract\n'
 
 hypridle_conf="${repo_dir}/packages/hyprland-common/.config/hypr/hypridle.conf"
 hyprland_lua="${repo_dir}/packages/hyprland-common/.config/hypr/hyprland.lua"
-ghostty_config="${repo_dir}/packages/ghostty/.config/ghostty/config"
+ghostty_config="${repo_dir}/packages/ghostty/.config/ghostty/hyprland.ghostty"
+ghostty_launcher="${repo_dir}/packages/hyprland-common/.local/bin/ghostty-hyprland"
 uwsm_hyprland_env="${repo_dir}/packages/hyprland-common/.config/uwsm/env-hyprland"
 zsh_env="${repo_dir}/packages/zsh/.zshenv"
 zsh_rc="${repo_dir}/packages/zsh/.zshrc"
@@ -308,7 +309,33 @@ if [[ "${#waybar_guard_configs[@]}" -ne 17 ]]; then
   exit 1
 fi
 
+if [[ -e "${repo_dir}/packages/ghostty/.config/ghostty/config" ]]; then
+  printf 'FAIL: packages/ghostty must not stow ~/.config/ghostty/config (breaks GNOME defaults)\n' >&2
+  exit 1
+fi
+if [[ -e "${repo_dir}/packages/ghostty/.local/bin/ghostty" ]]; then
+  printf 'FAIL: packages/ghostty must not intercept ghostty on PATH\n' >&2
+  exit 1
+fi
 grep -Fxq 'shell-integration-features = ssh-env,ssh-terminfo' "${ghostty_config}"
+[[ -x "${ghostty_launcher}" ]]
+ghostty_stub_bin="${test_root}/ghostty-stub-bin"
+mkdir -p "${ghostty_stub_bin}"
+cat >"${ghostty_stub_bin}/ghostty" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@"
+EOF
+chmod +x "${ghostty_stub_bin}/ghostty"
+ghostty_hypr_out="$(
+  XDG_CONFIG_HOME="${repo_dir}/packages/ghostty/.config" \
+    PATH="${ghostty_stub_bin}:${PATH}" \
+    "${ghostty_launcher}" --title=test
+)"
+if [[ "${ghostty_hypr_out}" != $'--gtk-single-instance=false\n--config-default-files=false\n--config-file='"${ghostty_config}"$'\n--title=test' ]]; then
+  printf 'FAIL: ghostty-hyprland must launch isolated Hyprland Ghostty config (got: %s)\n' "${ghostty_hypr_out}" >&2
+  exit 1
+fi
+printf 'ok: ghostty-hyprland launcher isolates Hyprland config without touching GNOME Ghostty\n'
 grep -Fq 'KEYSTONE_PROFILE_ROOT="$HOME/.nix-profile"' "${zsh_env}"
 grep -Fq 'HISTFILE="$HOME/.zsh_history"' "${zsh_rc}"
 grep -Fq 'home-manager switch --flake "$HOME/repos/ncrmro/ks-config#nicholas@unsup-macbook"' "${zsh_rc}"
@@ -373,14 +400,14 @@ grep -Fq 'hl.bind(mod .. " + P", hl.dsp.window.pseudo())' "${hyprland_lua}"
 grep -Fq 'hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))' "${hyprland_lua}"
 grep -Fq 'hl.bind(mod .. " + L", hl.dsp.focus({ direction = "right" }))' "${hyprland_lua}"
 for graphical_command in \
-  'ghostty' \
+  'ghostty-hyprland' \
   'omarchy-menu toggle' \
   'omarchy-menu toggle apps' \
   'google-chrome-stable --new-window --ozone-platform=wayland' \
   'nautilus --new-window' \
   'omarchy-menu toggle system' \
   'keystone-menu-keybindings' \
-  'ghostty --class clipse -e clipse' \
+  'ghostty-hyprland --class clipse -e clipse' \
   'walker -m symbols' \
   'keystone-screenshot' \
   'keystone-screenshot smart clipboard' \

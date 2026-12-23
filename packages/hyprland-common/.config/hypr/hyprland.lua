@@ -59,7 +59,7 @@ local function exec(command)
   return hl.dsp.exec_cmd(command)
 end
 
-hl.bind(mod .. " + Return", exec(app .. "ghostty"))
+hl.bind(mod .. " + Return", exec(app .. "ghostty-hyprland"))
 hl.bind(mod .. " + Space", exec(app .. "omarchy-menu toggle"))
 hl.bind(mod .. " + ALT + Space", exec(app .. "omarchy-menu toggle apps"))
 hl.bind(mod .. " + B", exec(app .. "google-chrome-stable --new-window --ozone-platform=wayland"))
@@ -168,7 +168,7 @@ hl.bind(mod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 100, relati
 hl.bind(mod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" }))
 hl.bind(mod .. " + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }))
 hl.bind(mod .. " + X", hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }))
-hl.bind(mod .. " + CTRL + V", exec(app .. "ghostty --class clipse -e clipse"))
+hl.bind(mod .. " + CTRL + V", exec(app .. "ghostty-hyprland --class clipse -e clipse"))
 hl.bind(mod .. " + CTRL + E", exec(app .. "walker -m symbols"))
 hl.bind(mod .. " + Backspace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
 hl.bind(mod .. " + SHIFT + N", exec("makoctl dismiss"))
