@@ -38,6 +38,8 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 
 ## Local dev URLs & clickable links
 
-- Always report dev server and local preview URLs as clickable Markdown links using the host's short MagicDNS hostname (e.g., [Foundry Studio](http://ncrmro-workstation:4323/)) rather than `localhost`, `127.0.0.1`, or raw IPs, and bind dev servers to `0.0.0.0`. The tailnet runs on Headscale with MagicDNS (`mercury` search domain), so short hostnames resolve to the node's Tailscale IP (`100.64.x.x`) directly from phones and other tailnet devices.
+- Always report dev server and local preview URLs as clickable Markdown links using the host's short MagicDNS hostname (e.g., [Foundry Studio](http://ncrmro-workstation:4323/)) rather than `localhost`, `127.0.0.1`, or raw IPs.
+- Bind **both** the server process (`--host 0.0.0.0`) **and** any Docker/Podman published host port (`0.0.0.0:<port>:<port>`, e.g. `STUDIO_BIND_HOST=0.0.0.0` — never `127.0.0.1:<port>`), and allow MagicDNS `Host` headers in Vite 6+ dev servers (`vite.server.allowedHosts: true`). On NixOS, `/etc/hosts` maps the short hostname to `127.0.0.2` and Headscale MagicDNS maps it to `100.64.x.x`, so `127.0.0.1`-only port publishes return `Connection refused` and default Vite returns `403 Forbidden` even when `localhost` works.
+- Before reporting a dev/preview URL, verify it responds on the exact reported MagicDNS URL (e.g. `curl -fsS http://ncrmro-workstation:4323/healthz`).
 - Never wrap clickable URLs in inline code backticks (backticked URLs render as inert `<code>`, not clickable links).
 - In T3 Code, link cited files as clickable Markdown with plain absolute paths like [file.ts:42](/abs/path/file.ts:42) — never wrap file links in backticks and never use `file://` URIs.
