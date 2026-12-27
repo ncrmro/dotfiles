@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "forgejo": {
+      "exposure": "codemode",
+      "headers": {
+        "Authorization": "!forgejo-mcp-authorization"
+      },
+      "url": "https://git.ncrmro.com/mcp"
+    },
+    "grafana": {
+      "auth": {
+        "provider": "grafana-mcp"
+      },
+      "exposure": "codemode",
+      "url": "https://grafana.ncrmro.com/mcp"
+    },
+    "ddgs": {
+      "exposure": "direct",
+      "url": "https://ddgs.ncrmro.com/mcp",
+      "headers": {
+        "Authorization": "!token=$(kanidm-device-token ddgs-mcp) && printf \"Bearer %s\" \"$token\""
+      },
+      "auth": {
+        "provider": "ddgs-mcp"
+      }
+    }
+  }
+}

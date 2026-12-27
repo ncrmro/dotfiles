@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "railway": {
+      "type": "local",
+      "command": "railway",
+      "args": [
+        "mcp"
+      ],
+      "tools": [
+        "*"
+      ]
+    },
+    "forgejo": {
+      "type": "local",
+      "tools": [
+        "*"
+      ],
+      "command": "forgejo-mcp-bridge",
+      "args": []
+    }
+  }
+}
