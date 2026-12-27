@@ -35,3 +35,9 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - Search one repo: `rg <pattern> ~/repos/<org>/<repo>`.
 - Across repos: `rg -j4 --max-filesize 1M -g '!.worktrees' <pattern> ~/repos/<org>`.
   - Worktrees are skipped; search one directly: `rg <pattern> ~/repos/.worktrees/<name>`.
+
+## Local dev URLs & clickable links
+
+- Always report dev server and local preview URLs as clickable Markdown links using the host's short MagicDNS hostname (e.g., [Foundry Studio](http://ncrmro-workstation:4323/)) rather than `localhost`, `127.0.0.1`, or raw IPs, and bind dev servers to `0.0.0.0`. The tailnet runs on Headscale with MagicDNS (`mercury` search domain), so short hostnames resolve to the node's Tailscale IP (`100.64.x.x`) directly from phones and other tailnet devices.
+- Never wrap clickable URLs in inline code backticks (backticked URLs render as inert `<code>`, not clickable links).
+- In T3 Code, link cited files as clickable Markdown with plain absolute paths like [file.ts:42](/abs/path/file.ts:42) — never wrap file links in backticks and never use `file://` URIs.
