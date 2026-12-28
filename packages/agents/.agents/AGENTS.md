@@ -15,6 +15,11 @@ Own a pull request through agent review, fixes, and verified merge. Follow user 
 - Fleet NixOS and Kubernetes config lives in `~/repos/ncrmro/ks-config`.
 - Its origin is Forgejo: [ncrmro/ks-config](https://git.ncrmro.com/ncrmro/ks-config).
 
+## Sudo
+
+- Never use T3 to request sudo access or a sudo password, including through `request_secret`. Never collect or relay the user's sudo password.
+- If an authorized command requires interactive sudo authentication, give the user the exact command and working directory to run directly in their own terminal. Resume verification once they confirm it ran.
+
 ## Ocean Kubernetes
 
 - On any provisioned host (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`), pass `--context ocean` explicitly:
