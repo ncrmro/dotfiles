@@ -4,6 +4,7 @@ description: >-
   Persist current T3 thread work and ephemeral documents into the git-forge context layer,
   migrate follow-up work to Foundry bots or fresh T3 threads, and settle the current thread—
   confirming one complete plan with the user up front so they can step away while execution finishes.
+disable-model-invocation: true
 ---
 
 # T3 Quiesce
