@@ -247,6 +247,53 @@ for composition in "${compositions[@]}"; do
   printf 'ok: %s\n' "${host}"
 done
 
+agents_home="${test_root}/home-agents"
+mkdir -p \
+  "${agents_home}/.agents/skills/existing-skill" \
+  "${agents_home}/.claude/skills" \
+  "${agents_home}/.codex/skills" \
+  "${agents_home}/.gemini/config/skills"
+printf '%s\n' 'existing' >"${agents_home}/.agents/skills/existing-skill/SKILL.md"
+ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.claude/skills/existing-skill"
+ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.codex/skills/existing-skill"
+ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.gemini/config/skills/existing-skill"
+HOME="${agents_home}" "${stow_root}/install.sh" agents
+agents_check_before="$(snapshot_tree "${agents_home}")"
+agents_check_output="$(
+  HOME="${agents_home}" "${stow_root}/install.sh" --check agents
+)"
+agents_check_after="$(snapshot_tree "${agents_home}")"
+if [[ -n "${agents_check_output}" ]]; then
+  printf 'Package agents retained drift after installation:\n%s\n' \
+    "${agents_check_output}" >&2
+  exit 1
+fi
+if [[ "${agents_check_after}" != "${agents_check_before}" ]]; then
+  printf 'Package agents preflight mutated its installed HOME.\n' >&2
+  exit 1
+fi
+test -L "${agents_home}/.agents/AGENTS.md"
+test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
+for skill in t3-reorient t3-quiesce; do
+  test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
+  for skill_root in \
+    "${agents_home}/.claude/skills" \
+    "${agents_home}/.codex/skills" \
+    "${agents_home}/.gemini/config/skills"; do
+    test -L "${skill_root}/${skill}"
+  done
+  for skill_root in \
+    "${agents_home}/.agents/skills" \
+    "${agents_home}/.claude/skills" \
+    "${agents_home}/.codex/skills" \
+    "${agents_home}/.gemini/config/skills"; do
+    test -f "${skill_root}/${skill}/SKILL.md"
+    grep -Fxq "name: ${skill}" "${skill_root}/${skill}/SKILL.md"
+  done
+done
+rm -rf "${agents_home}"
+printf 'ok: agents skills stow contract\n'
+
 themes_dir="${repo_dir}/packages/themes/.config/keystone/theme-catalogs/user"
 theme_dirs=()
 while IFS= read -r theme_dir; do
