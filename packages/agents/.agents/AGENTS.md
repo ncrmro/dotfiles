@@ -52,6 +52,10 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - For any operator/human action in `ncrmro/ks-config` (e.g. `reconfigure-ocean.py`, `ks update`, `ocean-admin-apply`), merge the PR into `ncrmro/ks-config` `main` first and give instructions to run from the clean canonical `~/repos/ncrmro/ks-config` checkout—never ask the user to run one-off scripts out of a worktree.
 - Run adversarial reviews asynchronously after notifying the coordinator/user that work is done, rather than blocking delivery on them.
 
-## Changelogs & observability
+## Observability changelogs
 
 - In every changelog entry for changes that touch runtime behavior, telemetry, or observability, document all relevant Grafana metrics, dashboard panels, and alert or event annotations with clickable links to their canonical definitions and dashboards (otherwise note `Observability: N/A`).
+
+## Product metrics (Kimball)
+
+- When a change introduces or modifies product analytics, model metrics in Kimball style (explicit grain, fact tables, conformed dimensions, and derived KPIs) and document all affected facts, dimensions, and metric definitions in the changelog with clickable links to their canonical SQL/schema definitions and dashboards (otherwise note `Product metrics: N/A`).
