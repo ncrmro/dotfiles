@@ -43,3 +43,9 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - Before reporting a dev/preview URL, verify it responds on the exact reported MagicDNS URL (e.g. `curl -fsS http://ncrmro-workstation:4323/healthz`).
 - Never wrap clickable URLs in inline code backticks (backticked URLs render as inert `<code>`, not clickable links).
 - In T3 Code, link cited files as clickable Markdown with plain absolute paths like [file.ts:42](/abs/path/file.ts:42) — never wrap file links in backticks and never use `file://` URIs.
+
+## Thread focus & close-out
+
+- Keep sub-agent and worker threads tightly scoped to their assigned task; when new functions, adjacent features, or follow-up initiatives arise, recommend starting a new thread and notify the coordinator/user instead of expanding scope in place.
+- Optimize for rolling out Foundry and its Forgejo/Foundry bots (backed by `codex-subscription`) to handle routine implementation, review, and merge work autonomously rather than actively managing work by hand.
+- Before settling a thread, cross-link and close any resolved issues and PRs (or explicitly note why any remain open).
