@@ -51,3 +51,13 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - Before settling a thread, cross-link and close any resolved issues and PRs (or explicitly note why any remain open).
 - For any operator/human action in `ncrmro/ks-config` (e.g. `reconfigure-ocean.py`, `ks update`, `ocean-admin-apply`), merge the PR into `ncrmro/ks-config` `main` first and give instructions to run from the clean canonical `~/repos/ncrmro/ks-config` checkout—never ask the user to run one-off scripts out of a worktree.
 - Run adversarial reviews asynchronously after notifying the coordinator/user that work is done, rather than blocking delivery on them.
+
+## Observability (Grafana MCP & changelogs)
+
+- **Grafana MCP first:** Use Grafana MCP (`search_dashboards`, `query_prometheus`, `query_loki`, `get_annotations`) as the primary source for live cluster, host, and NAS (`ks-nas`) SLIs, alerts, and deploy/incident timelines rather than guessing from raw logs or files. Include the exact PromQL/LogQL query and clickable Grafana panel URL (with time range) in reports.
+- **Changelogs:** In every changelog entry for changes that touch runtime behavior, telemetry, or observability, document all relevant Grafana metrics, dashboard panels, and alert or event annotations with clickable links to their canonical definitions and dashboards (otherwise note `Observability: N/A`).
+
+## Product & fleet metrics (Kimball & DuckDB)
+
+- **DuckDB first:** Query DuckLake / RustFS Parquet tables (`httpfs` or local `.duckdb`) directly with `duckdb -c "..."` for historical trends, storage/fleet rollups, and product analytics—never approximate counts from scraped logs or prose when a DuckDB table or macro exists.
+- **Kimball modeling & changelogs:** Model product and fleet analytics in Kimball style (explicit atomic grain, `fct_*` fact tables, conformed `dim_*` dimensions such as `dim_host`, `dim_org`, `dim_repo`, `dim_date`, and reusable SQL views/macros for derived KPIs). Document all affected facts, dimensions, and metric definitions in the changelog with clickable links to their canonical SQL/schema definitions and dashboards (otherwise note `Product metrics: N/A`).
