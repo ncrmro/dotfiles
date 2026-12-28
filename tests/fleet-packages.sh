@@ -275,6 +275,13 @@ fi
 test -L "${agents_home}/.agents/AGENTS.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
 for skill in t3-reorient t3-quiesce; do
+  test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
+  for skill_root in \
+    "${agents_home}/.claude/skills" \
+    "${agents_home}/.codex/skills" \
+    "${agents_home}/.gemini/config/skills"; do
+    test -L "${skill_root}/${skill}"
+  done
   for skill_root in \
     "${agents_home}/.agents/skills" \
     "${agents_home}/.claude/skills" \

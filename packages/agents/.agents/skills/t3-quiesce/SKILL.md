@@ -18,7 +18,7 @@ Do **not** commit, push, merge, file/close issues or PRs, launch new threads, or
 
 - **Git & worktrees:** Check repo root, worktree vs canonical checkout (flag immediately if a canonical `~/repos/<owner>/<repo>` checkout is dirty), `git status --short`, `git diff --stat`, unpushed commits, and divergence from `origin/<default>`. Check `t3_thread_list` to ensure no other running thread shares this worktree before planning commits or worktree removal.
 - **Ephemeral context to persist:** Identify plans, architecture decisions, research findings, runbooks, changelogs, or scratch documents living only in chat or scratch files that belong in git or forge issues/PRs (the git-forge context layer indexed by Quiescent and Foundry).
-- **PRs, issues, watches & delegates:** Inspect `list_thread_pull_requests`, `pull_request_read` (`checks`, `threads`, `comments`), referenced Forgejo/GitHub issues (`issue_read` / `list_issues` / `gh` / `tea`), and any running subagents or delegated tasks (`t3_thread_list` / `manage_subagents`).
+- **PRs, issues, watches & delegates:** Inspect `list_thread_pull_requests`, `pull_request_read` (`checks`, `threads`, `comments`), referenced Forgejo/GitHub issues (`issue_read` / `list_issues` / `gh` / `tea`), and any running subagents, background tasks, or delegated threads (`t3_thread_list` with `includeSubagents: true` plus any harness subagent/task list).
 - **Scope split:** Classify remaining items into:
   1. **Finish & land here** (in-scope docs, code, PRs, closures).
   2. **Offload to Foundry bots (default for routine follow-ups)** — bounded Forgejo issues with acceptance criteria and verification so Foundry bots handle implementation, review, and merge autonomously.
@@ -48,7 +48,7 @@ Stop here and wait for confirmation.
 
 Once confirmed, execute every approved step end-to-end without pausing for routine sub-steps:
 
-1. **Persist to git-forge:** Write approved docs/changelogs/code in a worktree (never dirtying canonical `main`), run required checks/tests, commit with Conventional Commits, push, and open/update/link PRs (`pull_request_create` / `link_pull_request`).
+1. **Persist to git-forge:** Write approved docs/changelogs/code in a worktree (never dirtying canonical `main`), run required checks/tests, commit with Conventional Commits, push, and open/update/link PRs (`pull_request_create`, or Forgejo MCP `pull_request_write` / `tea` / `gh` + `link_pull_request`).
 2. **Land, cross-link & close:** Honor branch protection, checks, reviews, and merge holds; cross-link and close every resolved issue and PR with commit SHAs, PR URLs, and verification evidence (or note why any stay open); fast-forward clean canonical `main` checkouts when safe.
 3. **Migrate remaining work:**
    - **Foundry:** Create/update bounded Forgejo issues (`link_issue`) with parent cross-links, file/SHA anchors, acceptance criteria, and verification steps; assign/label per repo policy for autonomous bot pickup.

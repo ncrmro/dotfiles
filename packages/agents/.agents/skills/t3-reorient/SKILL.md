@@ -15,7 +15,7 @@ Use when resuming a paused thread, syncing before a rebase/PR/merge, or checking
 ## 1. Snapshot Local Workspace & Upstream Drift
 
 1. Inspect the active repo root, worktree path, branch, `git status --short`, `git worktree list`, and `git stash list`.
-2. Run a read-only `git fetch origin --prune`.
+2. Run a read-only `git fetch origin --prune` when the remote is configured and reachable (otherwise fall back to existing tracking refs and note that fetch was skipped).
 3. Compare `HEAD` against `origin/<default>`:
    - Ahead/behind counts (`git rev-list --left-right --count origin/<default>...HEAD`).
    - Recent commits landed on `origin/<default>` since branch divergence (`git log --oneline -n 15 origin/<default> --not HEAD`).
