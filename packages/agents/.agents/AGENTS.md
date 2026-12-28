@@ -49,3 +49,5 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - Keep sub-agent and worker threads tightly scoped to their assigned task; when new functions, adjacent features, or follow-up initiatives arise, recommend starting a new thread and notify the coordinator/user instead of expanding scope in place.
 - Optimize for rolling out Foundry and its Forgejo/Foundry bots (backed by `codex-subscription`) to handle routine implementation, review, and merge work autonomously rather than actively managing work by hand.
 - Before settling a thread, cross-link and close any resolved issues and PRs (or explicitly note why any remain open).
+- For any operator/human action in `ncrmro/ks-config` (e.g. `reconfigure-ocean.py`, `ks update`, `ocean-admin-apply`), merge the PR into `ncrmro/ks-config` `main` first and give instructions to run from the clean canonical `~/repos/ncrmro/ks-config` checkout—never ask the user to run one-off scripts out of a worktree.
+- Run adversarial reviews asynchronously after notifying the coordinator/user that work is done, rather than blocking delivery on them.
