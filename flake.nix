@@ -1,0 +1,164 @@
+{
+  description = "ncrmro personal dotfiles, cross-platform terminal/desktop Home Manager modules, and standalone profiles";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    terminal = {
+      url = "git+ssh://forgejo@git.ncrmro.com:2222/ks/terminal.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    desktop = {
+      url = "git+ssh://forgejo@git.ncrmro.com:2222/ks/desktop.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.terminal.follows = "terminal";
+    };
+  };
+
+  outputs =
+    inputs@{
+      self,
+      nixpkgs,
+      home-manager,
+      terminal,
+      desktop,
+      ...
+    }:
+    let
+      lib = nixpkgs.lib;
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
+      forAllSystems = lib.genAttrs systems;
+
+      pkgsForSystem =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+          overlays = [
+            terminal.overlays.default
+          ]
+          ++ lib.optionals (lib.hasSuffix "-linux" system) [
+            desktop.overlays.default
+          ];
+        };
+
+      dotfilesSource = self.outPath;
+
+      dotfilesModule = import ./nix/modules/dotfiles.nix { inherit dotfilesSource; };
+      cliModule = ./nix/modules/cli.nix;
+      terminalModule = import ./nix/modules/terminal.nix {
+        inherit dotfilesModule cliModule;
+      };
+      desktopModule = import ./nix/modules/desktop.nix {
+        inherit terminalModule;
+      };
+      macosModule = ./nix/modules/macos.nix;
+
+      mkHome =
+        {
+          system,
+          modules,
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsForSystem system;
+          extraSpecialArgs = { inherit inputs self; };
+          modules = [
+            terminal.homeModules.default
+          ]
+          ++ modules;
+        };
+    in
+    {
+      homeModules = {
+        default = terminalModule;
+        dotfiles = dotfilesModule;
+        cli = cliModule;
+        terminal = terminalModule;
+        desktop = desktopModule;
+        macos = macosModule;
+      };
+
+      homeConfigurations = {
+        "ncrmro@ncrmro-macbook" = mkHome {
+          system = "aarch64-darwin";
+          modules = [
+            terminalModule
+            macosModule
+            ./nix/profiles/ncrmro-macbook.nix
+          ];
+        };
+
+        "nicholas@unsup-macbook" = mkHome {
+          system = "aarch64-darwin";
+          modules = [
+            terminalModule
+            macosModule
+            ./nix/profiles/unsup-macbook.nix
+          ];
+        };
+
+        "ncrmro@linux-terminal" = mkHome {
+          system = "x86_64-linux";
+          modules = [
+            terminalModule
+            {
+              home.username = "ncrmro";
+              home.homeDirectory = "/home/ncrmro";
+              home.stateVersion = "25.05";
+              keystone.terminal.ai.enable = false;
+            }
+          ];
+        };
+      };
+
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = pkgsForSystem system;
+          hasPkg = cfg: pkg: lib.any (p: (lib.getName p) == (lib.getName pkg)) cfg.config.home.packages;
+          linuxHome = self.homeConfigurations."ncrmro@linux-terminal";
+          macHome = self.homeConfigurations."ncrmro@ncrmro-macbook";
+          unsupHome = self.homeConfigurations."nicholas@unsup-macbook";
+          allStowPackagesExist =
+            cfg:
+            lib.all (pkg: builtins.pathExists (self.outPath + "/packages/${pkg}")) cfg.config.dotfiles.packages;
+        in
+        {
+          cli-tools-contract =
+            assert lib.assertMsg (hasPkg linuxHome pkgs.kubelogin-oidc)
+              "linux-terminal must include kubelogin-oidc from shared homeModules.cli";
+            assert lib.assertMsg (hasPkg macHome pkgs.kubelogin-oidc)
+              "ncrmro-macbook must include kubelogin-oidc from shared homeModules.cli";
+            assert lib.assertMsg (hasPkg unsupHome pkgs.kubelogin-oidc)
+              "unsup-macbook must include kubelogin-oidc from shared homeModules.cli";
+            assert lib.assertMsg (
+              hasPkg linuxHome pkgs.kubectl && hasPkg macHome pkgs.kubectl && hasPkg unsupHome pkgs.kubectl
+            ) "all cross-platform profiles must include kubectl from shared homeModules.cli";
+            assert lib.assertMsg (
+              linuxHome.config.programs.k9s.enable
+              && macHome.config.programs.k9s.enable
+              && unsupHome.config.programs.k9s.enable
+            ) "all cross-platform profiles must enable k9s from shared homeModules.cli";
+            assert lib.assertMsg (
+              allStowPackagesExist linuxHome && allStowPackagesExist macHome && allStowPackagesExist unsupHome
+            ) "every declared dotfiles.packages entry must exist under packages/";
+            pkgs.runCommand "dotfiles-cli-tools-contract" { } ''
+              touch "$out"
+            '';
+        }
+      );
+
+      formatter = forAllSystems (system: (pkgsForSystem system).nixfmt);
+    };
+}
