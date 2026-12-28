@@ -276,6 +276,7 @@ test -L "${agents_home}/.agents/AGENTS.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
 for skill in t3-reorient t3-quiesce; do
   test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
+  test -L "${agents_home}/.agents/skills/${skill}/agents/openai.yaml"
   for skill_root in \
     "${agents_home}/.claude/skills" \
     "${agents_home}/.codex/skills" \
@@ -289,6 +290,9 @@ for skill in t3-reorient t3-quiesce; do
     "${agents_home}/.gemini/config/skills"; do
     test -f "${skill_root}/${skill}/SKILL.md"
     grep -Fxq "name: ${skill}" "${skill_root}/${skill}/SKILL.md"
+    grep -Fxq 'disable-model-invocation: true' "${skill_root}/${skill}/SKILL.md"
+    test -f "${skill_root}/${skill}/agents/openai.yaml"
+    grep -Fxq '  allow_implicit_invocation: false' "${skill_root}/${skill}/agents/openai.yaml"
   done
 done
 rm -rf "${agents_home}"

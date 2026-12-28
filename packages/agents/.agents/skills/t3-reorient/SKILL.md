@@ -4,6 +4,7 @@ description: >-
   Bring the current T3 Code thread up to speed against active and recent sibling threads,
   git/worktree drift, open or merged PRs, CI checks, issues, and the git-forge context layer
   without mutating state.
+disable-model-invocation: true
 ---
 
 # T3 Reorient
