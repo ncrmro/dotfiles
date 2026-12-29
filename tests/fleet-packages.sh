@@ -274,9 +274,32 @@ if [[ "${agents_check_after}" != "${agents_check_before}" ]]; then
 fi
 test -L "${agents_home}/.agents/AGENTS.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
-for skill in t3-reorient t3-quiesce; do
+for retired_skill in t3-reorient t3-quiesce; do
+  assert_path_absent "retired standalone ${retired_skill} skill remains" \
+    "${repo_dir}/packages/agents/.agents/skills/${retired_skill}"
+  for skill_root in \
+    "${agents_home}/.agents/skills" \
+    "${agents_home}/.claude/skills" \
+    "${agents_home}/.codex/skills" \
+    "${agents_home}/.gemini/config/skills"; do
+    assert_path_absent "retired standalone ${retired_skill} skill installed" \
+      "${skill_root}/${retired_skill}"
+  done
+done
+for skill in agentic-engineer; do
   test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
   test -L "${agents_home}/.agents/skills/${skill}/agents/openai.yaml"
+  for ref_file in \
+    quiescent-and-datalake.md \
+    t3-workflows.md \
+    foundry-ks-residents.md \
+    metrics-observability-lake.md \
+    research-product-lattice.md \
+    dags-acoustics-video-examples.md \
+    lineage-mining-and-evals.md; do
+    test -L "${agents_home}/.agents/skills/${skill}/references/${ref_file}"
+    test -f "${agents_home}/.agents/skills/${skill}/references/${ref_file}"
+  done
   for skill_root in \
     "${agents_home}/.claude/skills" \
     "${agents_home}/.codex/skills" \
@@ -293,6 +316,7 @@ for skill in t3-reorient t3-quiesce; do
     grep -Fxq 'disable-model-invocation: true' "${skill_root}/${skill}/SKILL.md"
     test -f "${skill_root}/${skill}/agents/openai.yaml"
     grep -Fxq '  allow_implicit_invocation: false' "${skill_root}/${skill}/agents/openai.yaml"
+    test -f "${skill_root}/${skill}/references/t3-workflows.md"
   done
 done
 rm -rf "${agents_home}"

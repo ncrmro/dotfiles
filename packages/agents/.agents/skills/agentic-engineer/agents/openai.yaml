@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agentic Engineer"
+  short_description: "Personal manual hub for Quiescent-first research, bespoke T3 workflows, metrics-driven Foundry/KS ops, and Lineage evals"
+  default_prompt: "Use $agentic-engineer to run Quiescent-first orientation, bespoke T3 workflows (reorient/quiesce), metrics-driven Foundry/KS tasks, or Lineage question-to-eval workflows."
+policy:
+  allow_implicit_invocation: false
