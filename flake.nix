@@ -65,6 +65,14 @@
       };
       macosModule = ./nix/modules/macos.nix;
 
+      linuxProfile = { pkgs, ... }: {
+        home.username = "ncrmro";
+        home.homeDirectory = "/home/ncrmro";
+        home.stateVersion = "25.05";
+        home.packages = [ pkgs.nodejs ];
+        keystone.terminal.ai.enable = false;
+      };
+
       mkHome =
         {
           system,
@@ -112,11 +120,19 @@
           system = "x86_64-linux";
           modules = [
             terminalModule
+            linuxProfile
+          ];
+        };
+
+        "ncrmro@linux-desktop" = mkHome {
+          system = "x86_64-linux";
+          modules = [
+            desktop.homeModules.default
+            desktopModule
+            linuxProfile
             {
-              home.username = "ncrmro";
-              home.homeDirectory = "/home/ncrmro";
-              home.stateVersion = "25.05";
-              keystone.terminal.ai.enable = false;
+              keystone.desktop.enable = true;
+              keystone.desktop.environment = "hyprland";
             }
           ];
         };
@@ -128,6 +144,7 @@
           pkgs = pkgsForSystem system;
           hasPkg = cfg: pkg: lib.any (p: (lib.getName p) == (lib.getName pkg)) cfg.config.home.packages;
           linuxHome = self.homeConfigurations."ncrmro@linux-terminal";
+          desktopHome = self.homeConfigurations."ncrmro@linux-desktop";
           macHome = self.homeConfigurations."ncrmro@ncrmro-macbook";
           unsupHome = self.homeConfigurations."nicholas@unsup-macbook";
           allStowPackagesExist =
@@ -136,6 +153,15 @@
         in
         {
           cli-tools-contract =
+            assert lib.assertMsg (
+              hasPkg linuxHome pkgs.nodejs && hasPkg desktopHome pkgs.nodejs
+            ) "Linux agent profiles require Node for T3 sign-in";
+            assert lib.assertMsg (
+              allStowPackagesExist desktopHome
+              && lib.all (
+                pkg: builtins.elem pkg desktopHome.config.dotfiles.packages
+              ) linuxHome.config.dotfiles.packages
+            ) "Desktop must extend the terminal Stow selection";
             assert lib.assertMsg (hasPkg linuxHome pkgs.kubelogin-oidc)
               "linux-terminal must include kubelogin-oidc from shared homeModules.cli";
             assert lib.assertMsg (hasPkg macHome pkgs.kubelogin-oidc)
