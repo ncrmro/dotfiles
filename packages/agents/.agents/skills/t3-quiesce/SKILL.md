@@ -34,7 +34,9 @@ Do **not** commit, push, merge, file/close issues or PRs, launch new threads, or
 
 ### 3. Present One Complete Quiesce Plan for Up-Front Approval
 
-Give the user one compact, numbered plan they can approve in a single reply and walk away from:
+Lead with a crisp **Executive Summary (Design Partners & Prioritized Nodes)** (2–4 sentences) framed against `~/repos/ncrmro/wiki/priorities.md` and `[[design-partners]]`: state what this thread delivered or unblocked for the design partners and end users of the highest-priority active nodes (or explicitly note if the work is `next`-milestone / infrastructure support rather than an active binding gate).
+
+Then give the user one compact, numbered plan they can approve in a single reply and walk away from:
 
 1. **Persist to git-forge context layer:** Exact files (docs, ADRs, changelogs, wiki/research notes, code), worktree/branch (`~/repos/.worktrees/<owner>/<repo>/<branch>`), checks to run, and commit/push/PR target.
 2. **Land, cross-link & close:** PRs to mark ready, auto-merge, or merge (honoring protections/reviews/holds); resolved issues and PRs to cross-link and close with evidence; canonical `main` fast-forward and worktree disposition.
@@ -59,6 +61,7 @@ Once confirmed, execute every approved step end-to-end without pausing for routi
    - If all approved steps succeeded, call `t3_thread_organize({ action: "settle" })` (takes effect at turn end).
    - **Do not settle** if a critical approved step failed, checks broke unexpectedly, or a new human decision blocks completion—leave the thread active and report the exact blocker.
 6. **Emit a Quiesce Receipt:**
+   - **Executive Summary (Design Partners & Prioritized Nodes):** 2–3 sentences stating the final landed impact for design partners and users of the highest-priority nodes in `~/repos/ncrmro/wiki/priorities.md`.
    - Clickable links for every persisted doc, commit, PR, and closed/updated issue.
    - Clickable links for every Foundry issue filed/assigned and every launched T3 thread (using its verbatim `link`).
    - Any pending human/operator action (with exact canonical-checkout command where applicable).
