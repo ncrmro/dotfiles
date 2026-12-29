@@ -24,8 +24,8 @@
     # Archives & runtimes
     zip
     unzip
-    python312
-    python312Packages.pip
+    python3
+    python3Packages.pip
 
     # Secrets, dotfiles, docs, and network diagnostics
     sops
