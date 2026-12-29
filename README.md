@@ -51,7 +51,7 @@ services, portals, and secrets. If you would edit a file by hand, it belongs in
 | Linux tools | `bin` `bottom` `htop` | Linux (`bin` also carries headless GNOME units) |
 | Editors | `helix` (default), `nvim` (opt-in) | Linux and Mac |
 | Themes | `themes` (highest-precedence color overrides) | Linux and Mac |
-| Personal | `agents` (agent instructions & `agentic-engineer` skill), `notes-sync` | Opt-in |
+| Personal | `agents` (agent instructions & `agentic-engineer`, `t3-reorient`, `t3-quiesce`, `t3-supervisor` skills), `notes-sync` | Opt-in |
 | Ghostty | `ghostty` | Hyprland only; GNOME keeps Ghostty's defaults |
 | GNOME | `gnome-extensions` | GNOME only, opt-in |
 | Hyprland | `hyprland-common`, `clipse` `satty` `walker` `wofi` | Hyprland only |
