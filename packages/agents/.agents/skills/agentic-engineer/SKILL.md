@@ -61,7 +61,7 @@ If `quiescent_search` errors, returns `degraded_sources`, or lacks a freshly lan
 | Concept | Fallback Reference File | Primary Local / Forge Anchors |
 | --- | --- | --- |
 | Quiescent MCP, ETL & Data Lake | `references/quiescent-and-datalake.md` | `~/repos/ncrmro/{quiescent,data-lake,wiki}`, `~/repos/ncrmro/ks-config` |
-| Bespoke T3 Workflows (`reorient`, `quiesce`) | `references/t3-workflows.md` | `~/repos/ncrmro/dotfiles/packages/agents/` |
+| Bespoke T3 Workflows (`reorient`, `quiesce`, `supervisor`) | `references/t3-workflows.md` | `~/repos/ncrmro/dotfiles/packages/agents/` |
 | Foundry, Keystone & Resident Agents | `references/foundry-ks-residents.md` | `~/repos/ncrmro/{foundry,agents,ks-config}`, `~/repos/ks/{os,services,desktop,terminal,resident-agents,actions}` |
 | Metrics, Grafana, Loki, RustFS & DuckDB | `references/metrics-observability-lake.md` | Grafana MCP, `~/repos/ncrmro/{data-lake,ks-config,foundry,wiki}` |
 | Research vs. Product, Well-Being & Priority Lattice | `references/research-product-lattice.md` | `~/repos/ncrmro/{wiki,research,product,workshop,marketing}` |

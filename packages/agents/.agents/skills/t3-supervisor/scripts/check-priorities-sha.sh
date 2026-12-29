@@ -34,6 +34,15 @@ Options:
 EOF
 }
 
+require_option_value() {
+  local flag="$1"
+  if (( $# < 2 )); then
+    printf 'Missing value for option: %s\n' "${flag}" >&2
+    usage >&2
+    exit 2
+  fi
+}
+
 while (( $# > 0 )); do
   case "$1" in
     --print-if-changed)
@@ -53,22 +62,27 @@ while (( $# > 0 )); do
       shift
       ;;
     --repo)
+      require_option_value "$@"
       wiki_repo="$2"
       shift 2
       ;;
     --remote)
+      require_option_value "$@"
       remote_name="$2"
       shift 2
       ;;
     --branch)
+      require_option_value "$@"
       branch_name="$2"
       shift 2
       ;;
     --file)
+      require_option_value "$@"
       rel_path="$2"
       shift 2
       ;;
     --cache)
+      require_option_value "$@"
       cache_file="$2"
       shift 2
       ;;
@@ -97,7 +111,14 @@ hash_file() {
 }
 
 tmp_content="$(mktemp "${TMPDIR:-/tmp}/t3-supervisor-priorities.XXXXXXXXXX")"
-trap 'rm -f "${tmp_content}"' EXIT
+tmp_cache=""
+cleanup() {
+  rm -f "${tmp_content}"
+  if [[ -n "${tmp_cache}" ]]; then
+    rm -f "${tmp_cache}"
+  fi
+}
+trap cleanup EXIT
 
 source_kind=""
 remote_commit="unknown"

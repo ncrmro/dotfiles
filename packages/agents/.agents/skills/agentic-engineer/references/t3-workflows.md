@@ -8,7 +8,7 @@ For deferred T3 tools (`t3_thread_*`, `list_thread_pull_requests`, `pull_request
 
 ---
 
-## 1. Workflow: `reorient` (Formerly `/t3-reorient`)
+## 1. Workflow: `reorient` (Standalone `/t3-reorient`)
 
 Use when resuming a paused thread, syncing before a rebase/PR/merge, or checking whether sibling T3 threads or upstream commits have changed the ground under this thread.
 
@@ -52,7 +52,7 @@ Report five short sections with clickable file/URL/thread links:
 
 ---
 
-## 2. Workflow: `quiesce` (Formerly `/t3-quiesce`)
+## 2. Workflow: `quiesce` (Standalone `/t3-quiesce`)
 
 Use when wrapping up a T3 Code thread so nothing durable stays trapped in chat history or uncommitted worktrees, routine follow-ups move into Foundry/Forgejo bots (or clean new T3 threads), and the user can approve once, leave, and let the thread settle cleanly.
 
@@ -92,6 +92,12 @@ Once confirmed, execute every approved step end-to-end without pausing for routi
 3. **Migrate remaining work:**
    - **Foundry:** Create/update bounded Forgejo issues (`link_issue`) with parent cross-links, file/SHA anchors, acceptance criteria, and verification steps; assign/label per repo policy and `priorities.md`.
    - **New T3 threads:** Launch approved threads with `t3_thread_launch` (`workspaceStrategy` set explicitly) and self-contained prompts anchored to committed git/forge artifacts.
-4. **Clean up watches & verify state:** Verify no unexpected dirty files or orphaned background delegates remain, and call `unwatch_pull_request` on any PR watch this thread will not continue monitoring.
+4. **Settle child threads & clean up watches:** Inspect any child/subagent threads (`t3_thread_list` with `includeSubagents: true`), settle completed child threads first via `t3_thread_organize({ threadId, action: "settle" })`, verify no unexpected dirty files or orphaned background delegates remain, remove merged/stale local worktrees once verified clean, and call `unwatch_pull_request` on any PR watch this thread will not continue monitoring.
 5. **Settle cleanly (only when safe):** Call `t3_thread_organize({ action: "settle" })` if all approved steps succeeded; otherwise leave the thread active and report the exact blocker.
 6. **Emit a Quiesce Receipt:** Clickable links for every persisted doc, commit, PR, closed/updated issue, Foundry issue, launched T3 thread (verbatim `link`), any pending human/operator command from clean canonical `main`, and final status (**Settled** or **Left active (blocker)**).
+
+---
+
+## 3. Workflow: `supervisor` (Standalone `/t3-supervisor`)
+
+On-demand child-first supervision across unsettled T3 threads without creating a cron job by default. See the canonical standalone playbook at `../../t3-supervisor/SKILL.md` and its Forgejo `priorities.md` SHA-256 freshness script at `../../t3-supervisor/scripts/check-priorities-sha.sh`.

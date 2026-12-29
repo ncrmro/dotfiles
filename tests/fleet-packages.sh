@@ -327,7 +327,22 @@ grep -Fxq 'source=forgejo-git' <<<"${out1}"
 grep -Fxq '# Priorities v1' <<<"${out1}"
 out2="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --print-if-changed --update-cache)"
 grep -Fxq 'changed=false' <<<"${out2}"
-! grep -Fxq '# Priorities v1' <<<"${out2}"
+if grep -Fxq '# Priorities v1' <<<"${out2}"; then
+  printf 'FAIL: unchanged priorities.md should not be reprinted with --print-if-changed\n' >&2
+  exit 1
+fi
+out_nofetch="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --no-fetch)"
+grep -Fxq 'source=cached-remote-ref' <<<"${out_nofetch}"
+mkdir -p "${sup_test_root}/local-only"
+printf '# Local Priorities\n' >"${sup_test_root}/local-only/priorities.md"
+out_local="$("${sup_script}" --repo "${sup_test_root}/local-only" --cache "${sup_cache}" --no-fetch --print-if-changed)"
+grep -Fxq 'source=local-fallback' <<<"${out_local}"
+grep -Fxq 'changed=true' <<<"${out_local}"
+grep -Fxq '# Local Priorities' <<<"${out_local}"
+if "${sup_script}" --repo >/dev/null 2>&1; then
+  printf 'FAIL: missing option value for --repo should exit non-zero\n' >&2
+  exit 1
+fi
 printf '# Priorities v2\n' >"${sup_test_root}/writer/priorities.md"
 git -C "${sup_test_root}/writer" add priorities.md
 git -C "${sup_test_root}/writer" commit -q -m "v2"
