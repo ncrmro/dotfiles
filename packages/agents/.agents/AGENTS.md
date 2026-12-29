@@ -30,9 +30,11 @@ Own a pull request through agent review, fixes, and verified merge. Follow user 
 
 ## Ocean Kubernetes
 
-- On any provisioned host (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`), pass `--context ocean` explicitly:
+- On any provisioned host (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`), pass the context explicitly:
   - `kubectl --context ocean …` is read-only (`view`: no Secrets, mutations, exec, or port-forward).
-  - `sudo kubectl --context ocean …` is `cluster-admin` (via `/root/.kube/config`), allowing any of those hosts to deploy changes or grant short-term, narrowly scoped RBAC escalation for elevated agent work without SSHing to `ocean`.
+  - `kubectl --context ocean-admin …` is non-sudo Kanidm OIDC `cluster-admin` (preferred over `sudo kubectl` when active; refresh via `~/repos/ncrmro/ks-config/bin/ocean-admin-kubeconfig --login`).
+  - `sudo kubectl --context ocean …` is the fallback `cluster-admin` (via `/root/.kube/config`) when `ocean-admin` OIDC is unavailable, allowing deployment or short-term narrowly scoped RBAC escalation without SSHing to `ocean`.
+- **Event-driven cluster waits (`kubectl --watch` / `kubectl wait`):** Never poll Kubernetes state in a `sleep` loop. Use `kubectl --context ocean wait --for=... --timeout=10m` or a bounded background `kubectl --context ocean get <resource> --watch-only` script (exiting cleanly on the target transition or timeout) so the harness wakes reactively when cluster state changes.
 
 ## AI gateway
 
