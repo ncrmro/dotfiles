@@ -20,7 +20,7 @@ Fallback reference for operating the split-privilege software factory (**Foundry
 - **Single canonical forge per repo:** Forgejo (`git.ncrmro.com`) is canonical for issues/PRs and monotonic IDs (`USC-0012`); GitHub mirrors code only.
 - **Guarded Monotonic Issues (`USC-0027`):** Mutable state lives in the Forgejo issue body + dated journal comments; immutable contracts (Draft 2020-12 JSON Schemas `USC-0022`, `CODEOWNERS`, policies, release baselines) live in protected Git `main`. Keep max 1 active implementation PR per monotonic ID.
 - **Assignment-driven intake (`USC-0019`) & Kueue priorities (`USC-0021`):** Prefer filing bounded issues for Foundry/resident bots (`@foundry`, `vega`, `luce`, `drago`) over doing routine implementation manually, respecting `ncrmro/wiki/priorities.md` (assign active-gate work; leave `next`/`parked` unassigned).
-- **Split-privilege & N2K (`USC-0025`, `USC-0029`):** Separate untrusted agent execution from privileged promotion/deployment; enforce the monotonic most-restrictive-wins `data_boundary` lattice (`local-only` > `self-hosted-only` > `upstream-ok` > `sanitized-external-ok`) via `actions/n2k-preflight`.
+- **Split-privilege & N2K (`USC-0025`, `USC-0029`):** Separate untrusted agent execution from privileged promotion/deployment; enforce the monotonic most-restrictive-wins `data_boundary` lattice (`local-only` > `self-hosted-only` > `sanitized-external-ok` > `upstream-ok`) via `actions/n2k-preflight`.
 
 ### B. Keystone (`ks/*` + `ncrmro/ks-config`)
 - **Physical Edge vs. Foundry Compute isolation:** Bare-metal life support (UPS, ZFS pool, SMART/thermals, WAN/router, tailnet relay, home photo backup/restore) MUST keep working even if Forgejo, OpenBao, or GPU/CI compute is offline.

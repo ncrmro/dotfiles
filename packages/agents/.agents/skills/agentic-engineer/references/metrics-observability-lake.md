@@ -25,7 +25,7 @@ sum by (jwt_user, client_name, uri, status) (
     {namespace="ocean-ingress"}
     | json
     | host="wiki.ncrmro.com"
-    | uri=~"/quiescent/mcp.*|/mcp.*|/api/search.*"
+    | uri=~"/quiescent/mcp.*|/mcp.*|/api/(?:v1/)?search.*"
     [1h]
   )
 )
@@ -61,7 +61,7 @@ sum by (org, site, status) (rate(workerd_requests_total{org="ncrmro",tier="prod"
 
 - **Query DuckDB directly:** Prefer `duckdb -c "..."` over DuckLake / RustFS Parquet (`httpfs`) or local `.duckdb` files rather than scraping prose.
 - **Kimball conventions:**
-  - Explicit atomic grain on every fact table (`fct_*` / `fact_*`: e.g., `fact_quiescent_interest_eval`, `fact_acoustic_capture`, `fact_host_telemetry_1s`, `fact_commits_daily`, `fct_forgejo_search_snapshot`, `eval_runs`, `eval_atif_steps`, `foundry_artifact_receipts`).
+  - Explicit atomic grain on every fact table (`fct_*` / `fact_*`: e.g., `fact_quiescent_interest_eval`, `fact_acoustic_capture`, `fact_host_telemetry_1s`, `fact_commits_daily`, `fct_forgejo_search_snapshot` *(PR #141)*, `eval_runs`, `eval_atif_steps`, `foundry_artifact_receipts`).
   - Conformed dimensions (`dim_host`, `dim_org`, `dim_repo`, `dim_date`, `dim_acoustic_sensor`, `dim_workload_stage`).
   - Reusable Gold SQL views/macros (`analytics/*.sql`, `ablation_lift()`, `atif_repo_glob`, `atif_lineage_runs`, `atif_lineage_edges`) exposed read-only to Grafana via `ncrmro-lake-quack` (`quack:9494`).
   - Store unobserved metrics as SQL `NULL` (never coerce missing values to `0`).

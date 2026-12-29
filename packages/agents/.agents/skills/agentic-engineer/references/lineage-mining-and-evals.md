@@ -8,7 +8,7 @@ How to mine previous human/agent work with **`ncrmro/lineage`** (especially quer
 | --- | --- | --- | --- |
 | **Lineage Explorer & Scripts** | `~/repos/ncrmro/lineage` | `https://git.ncrmro.com/ncrmro/lineage` | `scripts/transcript-snapshot.py`, `scripts/session-snapshot.py`, `scripts/mcp-server.mjs`, `scripts/eval-agent-list-tables.mjs`, `src/lib/linked-artifacts.ts`, `src/pages/api/crates/linked-artifacts.ts`, `recipes/node-slices.sql`, `recipes/trajectories.sql`, `recipes/hypernodes.default.json`, `docs/session-backfill-sources.md`, `docs/ablation-and-code-reaper.md`, `docs/terminology.md` |
 | **Private Local Transcript Vault** | `~/.local/state/lineage-private/` *(strictly `local-only`!)* | *(Never push or commit)* | `runs/month=YYYY-MM/runs.parquet`, `steps/month=YYYY-MM/steps.parquet`, `manifest.json`, `qwen-topic-discovery/` (`run-tuple-discovery.mjs`, `question_thread_tuples.json`) |
-| **Facts Manifest & Direct Eval Runner** | `~/repos/ncrmro/agents` | `https://git.ncrmro.com/ncrmro/agents` | `evals/recall/manifest.json`, `evals/recall/*.fact-suite.json`, `schemas/eval-recall/fact-suite.schema.json`, `scripts/eval-recall.mjs`, `tests/recall-suites.test.mjs`, `tests/eval-recall.test.mjs`, `.agents/skills/eval-engineering/SKILL.md` |
+| **Facts Manifest & Direct Eval Runner** | `~/repos/ncrmro/agents` | `https://git.ncrmro.com/ncrmro/agents` | `evals/recall/manifest.json`, `evals/recall/*.fact-suite.json`, `schemas/eval-recall/fact-suite.schema.json`, `scripts/eval-recall.mjs` *(PR #259)*, `tests/recall-suites.test.mjs`, `tests/eval-recall.test.mjs` *(PR #259)*, `.agents/skills/eval-engineering/SKILL.md` |
 | **Longitudinal Eval Archive** | `~/repos/ncrmro/evals` | `https://git.ncrmro.com/ncrmro/evals` | `evals/EV-*/conclusion.json`, `harness/atif.mjs`, `scripts/validate-results.mjs` |
 
 ## 2. Researching Previous Work with `ncrmro/lineage` (Question-Mining Queries)
@@ -33,7 +33,7 @@ WITH user_questions AS (
     strftime(s.sent_at, '%Y-%m-%d') AS day,
     s.step_index,
     trim(regexp_replace(s.text, '\s+', ' ', 'g')) AS question
-  FROM read_parquet('/home/ncrmro/.local/state/lineage-private/steps/*/*.parquet') s
+  FROM read_parquet('~/.local/state/lineage-private/steps/*/*.parquet') s
   WHERE s.role = 'user'
     AND s.text IS NOT NULL
     AND length(trim(s.text)) BETWEEN 20 AND 400
@@ -47,7 +47,7 @@ run_tool_stats AS (
     run_id,
     COUNT(*) FILTER (WHERE tool_name IS NOT NULL) AS tool_calls,
     COUNT(*) FILTER (WHERE lower(coalesce(tool_name, '')) LIKE '%quiescent%' OR lower(coalesce(tool_name, '')) LIKE '%wiki_search%') AS quiescent_calls
-  FROM read_parquet('/home/ncrmro/.local/state/lineage-private/steps/*/*.parquet')
+  FROM read_parquet('~/.local/state/lineage-private/steps/*/*.parquet')
   GROUP BY run_id
 )
 SELECT
@@ -81,7 +81,7 @@ SELECT
   END AS topic_bucket,
   COUNT(*) AS question_count,
   COUNT(DISTINCT session_id) AS distinct_sessions
-FROM read_parquet('/home/ncrmro/.local/state/lineage-private/steps/*/*.parquet')
+FROM read_parquet('~/.local/state/lineage-private/steps/*/*.parquet')
 WHERE role = 'user'
   AND text IS NOT NULL
   AND length(trim(text)) BETWEEN 20 AND 400
@@ -98,7 +98,7 @@ ORDER BY question_count DESC;
 
 ## 3. Running Fact-Suite Evals Directly in `ncrmro/agents`
 
-Run `fact-suite-v1` recall & Quiescent search ablations directly from `~/repos/ncrmro/agents` using `evals/recall/manifest.json` and `scripts/eval-recall.mjs`:
+Run `fact-suite-v1` recall & Quiescent search ablations directly from `~/repos/ncrmro/agents` using `evals/recall/manifest.json` and `scripts/eval-recall.mjs` *(introduced in `ncrmro/agents#259`; on earlier `main` commits, validate suites via `node --test tests/recall-suites.test.mjs tests/quiescent-search-recall.test.mjs`)*:
 
 ```bash
 cd ~/repos/ncrmro/agents

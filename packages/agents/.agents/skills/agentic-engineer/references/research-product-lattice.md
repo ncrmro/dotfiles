@@ -48,8 +48,8 @@ Keep the boundary sharp so curiosity never disguises itself as a shipping commit
    - **Active / `rc`:** Allowed 1 canonical tracking issue and active implementation PRs; eligible for `@foundry` assignment.
    - **Next (1 milestone out):** At most 1 checklist tracker; zero speculative child PRs; leave unassigned.
    - **Parked:** Roadmap row only; zero new issues or PRs until explicitly unparked.
-2. **Trace overlap intersections (`data/quiescent-hypernodes.json`):**
-   - Nodes sitting at the intersection of **an active Interest + a Design Partner + a dated row in `priorities.md`** (e.g., `overlap:aerospace-ai-artera`, `overlap:nas-pilot-keystone`, `overlap:art-eonmun`, `overlap:yoga-loveland`, `overlap:ai-data-keystone-unsupervised`) carry the highest structural leverage and should receive `lineage-favorite-v1` anchor boosts (`boost_multiplier: 1.35–1.4`) in Quiescent ranking and `fact-suite-v1` search trails.
+2. **Trace overlap intersections (`data/quiescent-hypernodes.json` — `local-only`):**
+   - Nodes sitting at the intersection of **an active Interest + a Design Partner + a dated row in `priorities.md`** (each `overlap:<interest>-<partner>` entry declared locally in `ncrmro/wiki/data/quiescent-hypernodes.json`) carry the highest structural leverage and should receive `lineage-favorite-v1` anchor boosts (`boost_multiplier: 1.35–1.4`) in Quiescent ranking and `fact-suite-v1` search trails. Inspect concrete overlap IDs via local `~/repos/ncrmro/wiki/data/quiescent-hypernodes.json` or Quiescent MCP rather than copying private partner pairings into public repositories.
    - Purely internal plumbing that touches zero active partner overlaps or priority gates should be deprioritized or paused until active gates close.
 3. **Honor per-partner N2K boundaries fail-closed:**
    - Check `governance.yaml` and `Relationship/*-design-partner.md` before proposing any telemetry, scouting, or outreach.

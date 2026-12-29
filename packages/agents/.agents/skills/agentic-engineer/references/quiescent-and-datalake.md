@@ -41,12 +41,12 @@ git -C ~/repos/ncrmro/research log origin/main --oneline -n 20
 git -C ~/repos/ncrmro/wiki show origin/main:priorities.md
 
 # 3. Verify Quiescent MCP endpoint & Kanidm token health
-/etc/profiles/per-user/ncrmro/bin/kanidm-device-token pi-cli >/dev/null && echo "kanidm token ok"
+kanidm-device-token pi-cli >/dev/null && echo "kanidm token ok"
 curl -fsS https://wiki.ncrmro.com/.well-known/oauth-protected-resource/quiescent/mcp
 ```
 
 ## 5. Snapshot-Gated Retrieval Quality & Provenance
 
-- **Immutable DuckLake snapshot pins (`ncrmro/data-lake`):** `fct_forgejo_search_snapshot` and `fct_forgejo_snapshot_repo` record `ducklake_snapshot_id`, `snapshot_sha256`, `bundle_sha256`, and per-repo `tip_sha`. Any eval or agent run can reproduce the exact corpus state via DuckLake time-travel (`AT (VERSION => <ducklake_snapshot_id>)`).
+- **Immutable DuckLake snapshot pins (`ncrmro/data-lake`, PR `#141`):** `fct_forgejo_search_snapshot` and `fct_forgejo_snapshot_repo` record `ducklake_snapshot_id`, `snapshot_sha256`, `bundle_sha256`, and per-repo `tip_sha`. Any eval or agent run can reproduce the exact corpus state via DuckLake time-travel (`AT (VERSION => <ducklake_snapshot_id>)`).
 - **Automated interest retrieval tracking (`ncrmro/data-lake`):** `lake/quiescent_eval.py` persists snapshot-gated retrieval metrics into `fact_quiescent_interest_eval` with Gold views `quiescent_interest_eval_daily_v` and `quiescent_interest_eval_summary_v` (`analytics/quiescent_eval.sql`).
 - **Fail-closed export guard:** Never export `local-only` files into `v2.bundle`, and never coerce unobserved metrics to `0` (store SQL `NULL`).

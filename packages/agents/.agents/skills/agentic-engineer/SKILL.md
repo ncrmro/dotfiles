@@ -29,7 +29,7 @@ Query the personal Quiescent MCP knowledge graph before guessing mutable facts, 
   - Keep external `ddgs` queries strictly privacy-redacted (`search-plan.v1`): never include private repo paths, internal hostnames, or `local-only` text.
   - Default `enable_thinking: false` for grounded JSON/routing turns on local `qwen3-14b` / `GLM-5.3-Flash-EXL3`; use 1-shot `search-plan.v1` or deterministic pre-fetch on `4B` models.
   - Always send `Client-Name: evals` on automated eval, experiment, or batch calls to `ai-gateway.ncrmro.com`.
-  - Fail closed on N2K boundaries (`local-only` > `self-hosted-only` > `upstream-ok` > `sanitized-external-ok`): abstain (`abstained: true`) when data is absent, private, or out of org scope.
+  - Fail closed on N2K boundaries (`local-only` > `self-hosted-only` > `sanitized-external-ok` > `upstream-ok`): abstain (`abstained: true`) when data is absent, private, or out of org scope.
 
 ### Worked Quiescent Search Examples
 
