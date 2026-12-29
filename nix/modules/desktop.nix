@@ -1,10 +1,9 @@
 # Graphical desktop layer on top of the personal terminal profile.
-# Appends desktop Stow packages (Hyprland packages gated on desktop environment).
+# Stow package selection comes from stow.json ("desktop" + "hyprland" layers).
 {
   terminalModule,
 }:
 {
-  config,
   lib,
   ...
 }:
@@ -13,15 +12,5 @@
     terminalModule
   ];
 
-  dotfiles.packages = [
-    "ghostty"
-  ]
-  ++ lib.optionals ((config.keystone.desktop.environment or null) == "hyprland") [
-    "clipse"
-    "hyprland-common"
-    "omarchy"
-    "satty"
-    "walker"
-    "wofi"
-  ];
+  dotfiles.profile = lib.mkDefault "desktop";
 }

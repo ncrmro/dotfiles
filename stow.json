@@ -1,0 +1,41 @@
+{
+  "terminal": [
+    "bat",
+    "btop",
+    "git",
+    "helix",
+    "lazygit",
+    "ssh",
+    "themes",
+    "zellij",
+    "zsh"
+  ],
+  "linux": [
+    "bin",
+    "bottom",
+    "htop"
+  ],
+  "desktop": [
+    "ghostty"
+  ],
+  "hyprland": [
+    "clipse",
+    "hyprland-common",
+    "omarchy",
+    "satty",
+    "walker",
+    "wofi"
+  ],
+  "hosts": {
+    "ncrmro-workstation": [
+      "agents",
+      "hyprland-workstation"
+    ],
+    "ncrmro-laptop": [
+      "hyprland-laptop"
+    ],
+    "ks-test-delltop": [
+      "hyprland-delltop"
+    ]
+  }
+}

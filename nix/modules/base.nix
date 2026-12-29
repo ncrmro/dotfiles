@@ -1,10 +1,10 @@
-# Personal shell and Stow defaults, also used on machines with a restricted CLI.
+# Keystone-independent personal shell, Stow, and AI CLI defaults.
 {
   dotfilesModule,
+  aiModule,
 }:
 {
   config,
-  options,
   lib,
   pkgs,
   ...
@@ -12,6 +12,7 @@
 {
   imports = [
     dotfilesModule
+    aiModule
   ];
 
   home.username = lib.mkDefault "ncrmro";
@@ -25,41 +26,8 @@
 
   programs.home-manager.enable = true;
 
-  dotfiles.packages = [
-    "bat"
-    "btop"
-    "git"
-    "helix"
-    "lazygit"
-    "ssh"
-    "themes"
-    "zellij"
-    "zsh"
-  ]
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-    "bin"
-    "bottom"
-    "htop"
-  ];
-
-  # A list definition replaces the option default. Hyprland already
-  # supplies the terminal catalog alongside its graphical catalogs.
-  keystone.terminal.theme.catalogs =
-    let
-      desktop = config.keystone.desktop or { };
-      graphicalCatalogs = (desktop.enable or false) && (desktop.environment or null) == "hyprland";
-    in
-    lib.mkAfter (
-      lib.optionals (!graphicalCatalogs) options.keystone.terminal.theme.catalogs.default
-      ++ [
-        {
-          name = "user";
-          path = "${config.xdg.configHome}/keystone/theme-catalogs/user";
-        }
-      ]
-    );
-
   home.packages = [
+    pkgs.nodejs
     pkgs.typescript-language-server
     pkgs.lsof
   ];
@@ -79,21 +47,5 @@
         . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
       fi
     '';
-  };
-
-  keystone.development = lib.mkDefault true;
-
-  keystone.terminal = {
-    enable = lib.mkDefault true;
-    git = {
-      userName = lib.mkDefault "Nicholas Romero";
-      userEmail = lib.mkDefault "ncrmro@gmail.com";
-      forgejo = {
-        enable = lib.mkDefault true;
-        domain = lib.mkDefault "git.ncrmro.com";
-        sshPort = lib.mkDefault 2222;
-        username = lib.mkDefault "ncrmro";
-      };
-    };
   };
 }

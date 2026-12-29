@@ -9,11 +9,11 @@ Own a pull request through agent review, fixes, and verified merge. Follow user 
 
 ## Workstation agent configuration
 
-On `ncrmro-workstation`, Home Manager selects the `agents` Stow package in `~/repos/ncrmro/ks-config/home-manager/ncrmro/ncrmro-workstation.nix`. Check the active generation and `/etc/keystone/home/users.json` for this user’s configured flake. Other hosts select their own packages.
+`ncrmro/dotfiles` owns Stow package selection in `~/repos/ncrmro/dotfiles/stow.json` (including `agents` on `ncrmro-workstation`) and personal AI coding CLI choices (`pi`, `claude`, `codex`, `gemini`, `opencode`) in `nix/modules/ai.nix`. Home Manager reads `stow.json` from the live checkout without locked-source diff blocking (`keystone.terminal.dotfiles.source = null`), so dotfiles can be updated and re-stowed at any time without waiting on `ks-config`.
 
 - Edit this prompt and personal skills in a worktree of `ncrmro/dotfiles` under `packages/agents/.agents/`. Keep client aliases in the same Stow package. Never point installed skills at a temporary worktree.
-- Stow links files from the canonical checkout during Home Manager activation. Existing links reflect edits immediately. For new files, check the local checkout and reconcile the standalone profile with `ks update client` after merge. Stow does not pull Git changes or own every file under `~/.agents`.
-- For a missing skill, compare the checkout with `origin/main`, inspect the link with `readlink -e`, and run `ks-stow-dotfiles --check --repo "$HOME/repos/ncrmro/dotfiles" --target "$HOME" agents`. This checks link conflicts only. Fleet preflight also compares selected packages with the pinned source. Preserve unrelated skills and report conflicts before replacing anything.
+- Existing Stow links reflect merged edits after fast-forwarding `~/repos/ncrmro/dotfiles`. To link new files or packages immediately without running Home Manager, run `~/repos/ncrmro/dotfiles/install.sh --check` and then `~/repos/ncrmro/dotfiles/install.sh` (or pass `agents` explicitly). Stow does not pull Git changes or own every file under `~/.agents`.
+- For a missing skill, compare `~/repos/ncrmro/dotfiles` with `origin/main`, inspect the link with `readlink -e`, and run `~/repos/ncrmro/dotfiles/install.sh --check agents`. Preserve unrelated skills and report conflicts before replacing anything.
 
 ## Repos
 
