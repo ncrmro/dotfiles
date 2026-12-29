@@ -53,17 +53,7 @@
           ];
         };
 
-      dotfilesSource = self.outPath;
-
-      dotfilesModule = import ./nix/modules/dotfiles.nix { inherit dotfilesSource; };
-      cliModule = ./nix/modules/cli.nix;
-      terminalModule = import ./nix/modules/terminal.nix {
-        inherit dotfilesModule cliModule;
-      };
-      desktopModule = import ./nix/modules/desktop.nix {
-        inherit terminalModule;
-      };
-      macosModule = ./nix/modules/macos.nix;
+      personal = import ./nix/modules { dotfilesSource = self.outPath; };
 
       linuxProfile = { pkgs, ... }: {
         home.username = "ncrmro";
@@ -88,21 +78,14 @@
         };
     in
     {
-      homeModules = {
-        default = terminalModule;
-        dotfiles = dotfilesModule;
-        cli = cliModule;
-        terminal = terminalModule;
-        desktop = desktopModule;
-        macos = macosModule;
-      };
+      homeModules = personal;
 
       homeConfigurations = {
         "ncrmro@ncrmro-macbook" = mkHome {
           system = "aarch64-darwin";
           modules = [
-            terminalModule
-            macosModule
+            personal.terminal
+            personal.macos
             ./nix/profiles/ncrmro-macbook.nix
           ];
         };
@@ -110,8 +93,8 @@
         "nicholas@unsup-macbook" = mkHome {
           system = "aarch64-darwin";
           modules = [
-            terminalModule
-            macosModule
+            personal.terminal
+            personal.macos
             ./nix/profiles/unsup-macbook.nix
           ];
         };
@@ -119,7 +102,7 @@
         "ncrmro@linux-terminal" = mkHome {
           system = "x86_64-linux";
           modules = [
-            terminalModule
+            personal.terminal
             linuxProfile
           ];
         };
@@ -128,7 +111,7 @@
           system = "x86_64-linux";
           modules = [
             desktop.homeModules.default
-            desktopModule
+            personal.desktop
             linuxProfile
             {
               keystone.desktop.enable = true;
@@ -157,7 +140,10 @@
               hasPkg linuxHome pkgs.nodejs && hasPkg desktopHome pkgs.nodejs
             ) "Linux agent profiles require Node for T3 sign-in";
             assert lib.assertMsg (
-              allStowPackagesExist desktopHome
+              builtins.elem "ghostty" desktopHome.config.dotfiles.packages
+              && !(builtins.elem "ghostty" linuxHome.config.dotfiles.packages)
+              && builtins.elem "zsh" linuxHome.config.dotfiles.packages
+              && allStowPackagesExist desktopHome
               && lib.all (
                 pkg: builtins.elem pkg desktopHome.config.dotfiles.packages
               ) linuxHome.config.dotfiles.packages

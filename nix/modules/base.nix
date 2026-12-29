@@ -1,8 +1,6 @@
-# Cross-platform personal terminal profile (Linux + macOS).
-# Composes the Stow dotfiles bridge, shared CLI toolkit, and personal terminal defaults.
+# Personal shell and Stow defaults, also used on machines with a restricted CLI.
 {
   dotfilesModule,
-  cliModule,
 }:
 {
   config,
@@ -13,7 +11,6 @@
 {
   imports = [
     dotfilesModule
-    cliModule
   ];
 
   home.username = lib.mkDefault "ncrmro";

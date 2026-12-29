@@ -12,6 +12,23 @@ the other never reads. [GNU Stow](https://www.gnu.org/software/stow/) creates
 symbolic links in your home folder that point back to the files here. Edit a
 file once and the tool sees the change the next time it loads its settings.
 
+## Where a change belongs
+
+| Change | Edit |
+| --- | --- |
+| A default for every Keystone user | [ks/terminal](https://git.ncrmro.com/ks/terminal) or [ks/desktop](https://git.ncrmro.com/ks/desktop) |
+| My editable Zsh, Ghostty, editor or agent files | [packages](packages/) here |
+| My shared packages, shell defaults and desktop selections | [nix/modules](nix/modules/default.nix) here |
+| A specific machine’s monitor layout selection, agent selection, services or MCP wiring | [ks-config](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/home-manager) |
+
+Use one personal profile per machine. The `terminal` module combines `base`
+(shell and Stow defaults) with `cli` (developer tools). The `desktop` module
+includes `terminal` and adds Ghostty plus the selected desktop’s packages.
+A machine with its own restricted toolkit can use `base` alone. Add the
+corresponding Keystone product module separately. The standalone flake
+exports these as `homeModules`. A fleet that already pins the products can
+import the same module set from the source tree without a second flake graph.
+
 ## Install
 
 Install GNU Stow and `htop`. Clone this repository, then preview the individual
@@ -34,7 +51,7 @@ Terminal.
 On my NixOS desktops, [ks-config](https://git.ncrmro.com/ncrmro/ks-config)
 selects Stow packages by host. Home Manager runs separately from the OS.
 Its activation runs `ks-stow-dotfiles` against the local checkout. On hosts
-with the client updater, `ks update client` reconciles the current user.
+with the client updater, `ks update --client` reconciles the current user.
 It does not pull this repository. A fleet preflight can also compare selected
 packages with the locked dotfiles input. Check both revisions before rollout.
 
@@ -73,7 +90,7 @@ at once. Three rules keep them apart:
    `ks-config` enforces this per host; this repository does not.
 
 [Omarchy](https://github.com/basecamp/omarchy) supplies the Hyprland bar, menu,
-and base themes. [`ks.systems/desktop`](https://git.ncrmro.com/ks.systems/desktop)
+and base themes. [`ks/desktop`](https://git.ncrmro.com/ks/desktop)
 pins and reviews each Omarchy update. The `omarchy` package holds only my
 overrides, so an update never writes to this repo. `shell.json` replaces the
 whole bar layout; compare it against upstream after each bump.
