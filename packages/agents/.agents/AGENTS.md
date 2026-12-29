@@ -66,3 +66,10 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 
 - **DuckDB first:** Query DuckLake / RustFS Parquet tables (`httpfs` or local `.duckdb`) directly with `duckdb -c "..."` for historical trends, storage/fleet rollups, and product analytics—never approximate counts from scraped logs or prose when a DuckDB table or macro exists.
 - **Kimball modeling & changelogs:** Model product and fleet analytics in Kimball style (explicit atomic grain, `fct_*` fact tables, conformed `dim_*` dimensions such as `dim_host`, `dim_org`, `dim_repo`, `dim_date`, and reusable SQL views/macros for derived KPIs). Document all affected facts, dimensions, and metric definitions in the changelog with clickable links to their canonical SQL/schema definitions and dashboards (otherwise note `Product metrics: N/A`).
+
+## Priorities & deferring work
+
+- Check `~/repos/ncrmro/wiki/priorities.md` ([ncrmro/wiki `priorities.md`](https://git.ncrmro.com/ncrmro/wiki/src/branch/main/priorities.md)) before starting new initiatives or opening follow-up issues/PRs.
+- **One milestone out max:** Keep 1 canonical tracking issue for an initiative's `active` (or `rc`) milestone and at most 1 checklist tracker for its immediate `next` milestone; do not open implementation PRs or child issues for `next` or `parked` items.
+- **When to defer work to an issue:** When out-of-scope, `next`, or `parked` work surfaces, stop expanding scope in place and file (or update) a single milestone-scoped Forgejo issue citing its `PRD-*` / `RQ-*` and stage (`next` / `parked`).
+- **Never assign deferred work to `@foundry` / `@foundry-bot`:** Leave deferred, `next`, and `parked` issues unassigned and without `@foundry` trigger mentions so Foundry bots do not auto-dispatch on work outside the active gate.
