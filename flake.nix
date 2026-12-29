@@ -220,6 +220,8 @@
               !(hasPkg unsupHome pkgs.pi-coding-agent)
               && !(hasPkg unsupHome pkgs.claude-code)
               && !(hasPkg unsupHome pkgs.codex)
+              && !(hasPkg unsupHome pkgs.gemini-cli)
+              && !(hasPkg unsupHome pkgs.opencode)
             ) "unsup-macbook must be able to opt out of dotfiles.ai";
             assert lib.assertMsg (
               builtins.elem "ghostty" desktopHome.config.dotfiles.packages

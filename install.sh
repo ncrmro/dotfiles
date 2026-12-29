@@ -21,6 +21,7 @@ profile=""
 os_name=""
 desktop_env=""
 host_name=""
+host_explicit=false
 target="${HOME}"
 
 while (( $# > 0 )); do
@@ -35,22 +36,32 @@ while (( $# > 0 )); do
       ;;
     --profile)
       (( $# >= 2 )) || { echo "Missing value for $1" >&2; exit 2; }
-      profile="$2"
+      case "$2" in
+        terminal|desktop) profile="$2" ;;
+        *) printf 'Invalid --profile value: %s (expected terminal or desktop)\n' "$2" >&2; exit 2 ;;
+      esac
       shift 2
       ;;
     --os)
       (( $# >= 2 )) || { echo "Missing value for $1" >&2; exit 2; }
-      os_name="$2"
+      case "$2" in
+        linux|darwin) os_name="$2" ;;
+        *) printf 'Invalid --os value: %s (expected linux or darwin)\n' "$2" >&2; exit 2 ;;
+      esac
       shift 2
       ;;
     --desktop-env)
       (( $# >= 2 )) || { echo "Missing value for $1" >&2; exit 2; }
-      desktop_env="$2"
+      case "$2" in
+        hyprland|gnome|none) desktop_env="$2" ;;
+        *) printf 'Invalid --desktop-env value: %s (expected hyprland, gnome, or none)\n' "$2" >&2; exit 2 ;;
+      esac
       shift 2
       ;;
     --host)
       (( $# >= 2 )) || { echo "Missing value for $1" >&2; exit 2; }
       host_name="$2"
+      host_explicit=true
       shift 2
       ;;
     --target)
@@ -88,7 +99,7 @@ resolve_manifest() {
   fi
 
   local eff_host="${host_name}"
-  if [[ -z "${eff_host}" ]]; then
+  if [[ "${host_explicit}" != true ]]; then
     eff_host="$(hostname -s 2>/dev/null || hostname 2>/dev/null || true)"
   fi
 
@@ -96,8 +107,13 @@ resolve_manifest() {
   local eff_desktop="${desktop_env}"
 
   if command -v jq >/dev/null 2>&1; then
+    jq -e 'type == "object"' "${manifest}" >/dev/null || {
+      printf 'dotfiles: %s must be a JSON object\n' "${manifest}" >&2
+      return 1
+    }
+
     if [[ -z "${eff_profile}" ]]; then
-      if [[ -n "${eff_host}" ]] && jq -e --arg host "${eff_host}" '(.hosts // {}) | has($host)' "${manifest}" >/dev/null 2>&1; then
+      if [[ -n "${eff_host}" ]] && jq -e --arg host "${eff_host}" '(.hosts // {}) | type == "object" and has($host)' "${manifest}" >/dev/null 2>&1; then
         eff_profile="desktop"
       elif [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         eff_profile="desktop"
@@ -110,7 +126,7 @@ resolve_manifest() {
       if [[ "${eff_profile}" == "desktop" ]]; then
         if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || [[ "${XDG_CURRENT_DESKTOP:-}" == *Hyprland* ]]; then
           eff_desktop="hyprland"
-        elif [[ -n "${eff_host}" ]] && jq -e --arg host "${eff_host}" '(.hosts[$host] // []) | any(startswith("hyprland-"))' "${manifest}" >/dev/null 2>&1; then
+        elif [[ -n "${eff_host}" ]] && jq -e --arg host "${eff_host}" '(.hosts[$host] // []) | type == "array" and any(type == "string" and startswith("hyprland-"))' "${manifest}" >/dev/null 2>&1; then
           eff_desktop="hyprland"
         else
           eff_desktop="none"
@@ -126,25 +142,56 @@ resolve_manifest() {
       --arg desktop_env "${eff_desktop}" \
       --arg host "${eff_host}" \
       '
-      (
-        (.terminal // [])
-        + (if $os == "linux" then (.linux // []) else [] end)
-        + (if $profile == "desktop" then (.desktop // []) else [] end)
-        + (if ($profile == "desktop" and $desktop_env == "hyprland") then (.hyprland // []) else [] end)
-        + (if $host != "" then (.hosts[$host] // []) else [] end)
-      )
+      def arr($v; $name):
+        if $v == null then []
+        elif ($v | type) == "array" then $v
+        else error("stow.json field \($name) must be an array")
+        end;
+      if type != "object" then error("stow.json root must be an object") else . end
+      | if (.hosts != null and (.hosts | type) != "object") then error("stow.json hosts must be an object") else . end
+      | (
+          arr(.terminal; "terminal")
+          + (if $os == "linux" then arr(.linux; "linux") else [] end)
+          + (if $profile == "desktop" then arr(.desktop; "desktop") else [] end)
+          + (if ($profile == "desktop" and $desktop_env == "hyprland") then arr(.hyprland; "hyprland") else [] end)
+          + (if $host != "" then arr((.hosts // {})[$host]; "hosts.\($host)") else [] end)
+        )
+      | map(
+          if (type != "string") or (test("^[a-zA-Z0-9][a-zA-Z0-9._-]*$") | not) then
+            error("stow.json contains invalid package entry: \(tojson)")
+          else
+            .
+          end
+        )
       | reduce .[] as $item ([]; if index($item) then . else . + [$item] end)
       | .[]
       ' "${manifest}"
   elif command -v python3 >/dev/null 2>&1; then
     python3 - "${manifest}" "${eff_profile}" "${eff_os}" "${eff_desktop}" "${eff_host}" <<'PY'
-import json, os, sys
+import json, os, re, sys
 
+PKG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*\Z")
 manifest_path, profile, os_name, desktop_env, host = sys.argv[1:6]
 with open(manifest_path, encoding="utf-8") as fh:
     data = json.load(fh)
 
-hosts = data.get("hosts") or {}
+if not isinstance(data, dict):
+    sys.exit("stow.json root must be an object")
+
+hosts = data.get("hosts")
+if hosts is None:
+    hosts = {}
+elif not isinstance(hosts, dict):
+    sys.exit("stow.json hosts must be an object")
+
+def get_list(obj, key, label):
+    val = obj.get(key)
+    if val is None:
+        return []
+    if not isinstance(val, list):
+        sys.exit(f"stow.json field {label} must be an array")
+    return val
+
 if not profile:
     if host and host in hosts:
         profile = "desktop"
@@ -155,34 +202,37 @@ if not profile:
 
 if not desktop_env:
     if profile == "desktop":
+        host_pkgs = get_list(hosts, host, f"hosts.{host}") if host else []
         if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") or "Hyprland" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
             desktop_env = "hyprland"
-        elif host and any(p.startswith("hyprland-") for p in hosts.get(host, [])):
+        elif any(isinstance(p, str) and p.startswith("hyprland-") for p in host_pkgs):
             desktop_env = "hyprland"
         else:
             desktop_env = "none"
     else:
         desktop_env = "none"
 
-packages = list(data.get("terminal") or [])
+packages = list(get_list(data, "terminal", "terminal"))
 if os_name == "linux":
-    packages.extend(data.get("linux") or [])
+    packages.extend(get_list(data, "linux", "linux"))
 if profile == "desktop":
-    packages.extend(data.get("desktop") or [])
+    packages.extend(get_list(data, "desktop", "desktop"))
     if desktop_env == "hyprland":
-        packages.extend(data.get("hyprland") or [])
+        packages.extend(get_list(data, "hyprland", "hyprland"))
 if host:
-    packages.extend(hosts.get(host) or [])
+    packages.extend(get_list(hosts, host, f"hosts.{host}"))
 
 seen = set()
 for pkg in packages:
+    if not isinstance(pkg, str) or not PKG_RE.match(pkg):
+        sys.exit(f"stow.json contains invalid package entry: {pkg!r}")
     if pkg not in seen:
         seen.add(pkg)
         print(pkg)
 PY
   else
     printf 'install.sh requires jq or python3 to read %s.\n' "${manifest}" >&2
-    exit 1
+    return 1
   fi
 }
 
@@ -194,7 +244,10 @@ else
     printf 'Missing Stow manifest: %s\n' "${manifest}" >&2
     exit 1
   fi
-  mapfile -t packages < <(resolve_manifest)
+  resolved="$(resolve_manifest)"
+  while IFS= read -r pkg; do
+    [[ -n "${pkg}" ]] && packages+=("${pkg}")
+  done <<< "${resolved}"
 fi
 
 if (( ${#packages[@]} == 0 )); then
@@ -228,9 +281,9 @@ if ! command -v stow >/dev/null 2>&1; then
 fi
 
 # Ignore ambient ~/.stowrc and working-directory .stowrc so only explicit flags apply.
-repo_real="$(realpath "${repo_dir}")"
-target_real="$(realpath "${target}")"
-cd "$(dirname "$(readlink -f "$0")")"
+repo_real="$(cd "${repo_dir}" && pwd -P)"
+target_real="$(cd "${target}" && pwd -P)"
+cd /
 export HOME=/dev/null
 stow_args=(--dir "${repo_real}/packages" --target "${target_real}" --no-folding --stow)
 stow "${stow_args[@]}" --simulate "${packages[@]}"
