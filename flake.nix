@@ -130,12 +130,23 @@
           desktopHome = self.homeConfigurations."ncrmro@linux-desktop";
           macHome = self.homeConfigurations."ncrmro@ncrmro-macbook";
           unsupHome = self.homeConfigurations."nicholas@unsup-macbook";
+          hasThemeLayers = cfg:
+            let
+              names = map (catalog: catalog.name) cfg.config.keystone.terminal.theme.catalogs;
+            in
+            lib.head names == "terminal" && lib.last names == "user" && names == lib.unique names;
           allStowPackagesExist =
             cfg:
             lib.all (pkg: builtins.pathExists (self.outPath + "/packages/${pkg}")) cfg.config.dotfiles.packages;
         in
         {
           cli-tools-contract =
+            assert lib.assertMsg (lib.all hasThemeLayers [
+              linuxHome
+              desktopHome
+              macHome
+              unsupHome
+            ]) "Keep one terminal theme catalog first and personal overrides last";
             assert lib.assertMsg (
               hasPkg linuxHome pkgs.nodejs && hasPkg desktopHome pkgs.nodejs
             ) "Linux agent profiles require Node for T3 sign-in";

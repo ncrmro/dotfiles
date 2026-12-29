@@ -4,6 +4,7 @@
 }:
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -41,12 +42,22 @@
     "htop"
   ];
 
-  keystone.terminal.theme.catalogs = lib.mkAfter [
-    {
-      name = "user";
-      path = "${config.xdg.configHome}/keystone/theme-catalogs/user";
-    }
-  ];
+  # A list definition replaces the option default. Hyprland already
+  # supplies the terminal catalog alongside its graphical catalogs.
+  keystone.terminal.theme.catalogs =
+    let
+      desktop = config.keystone.desktop or { };
+      graphicalCatalogs = (desktop.enable or false) && (desktop.environment or null) == "hyprland";
+    in
+    lib.mkAfter (
+      lib.optionals (!graphicalCatalogs) options.keystone.terminal.theme.catalogs.default
+      ++ [
+        {
+          name = "user";
+          path = "${config.xdg.configHome}/keystone/theme-catalogs/user";
+        }
+      ]
+    );
 
   home.packages = [
     pkgs.typescript-language-server
