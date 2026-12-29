@@ -9,11 +9,11 @@ Own a pull request through agent review, fixes, and verified merge. Follow user 
 
 ## Workstation agent configuration
 
-On `ncrmro-workstation`, Home Manager selects the `agents` Stow package in `~/repos/ncrmro/ks-config/home-manager/ncrmro/ncrmro-workstation.nix`. Check the active generation before assuming a merged change has reached this machine. Other hosts select their own packages.
+On `ncrmro-workstation`, Home Manager selects the `agents` Stow package in `~/repos/ncrmro/ks-config/home-manager/ncrmro/ncrmro-workstation.nix`. Check the active generation and `/etc/keystone/home/users.json` for this user’s configured flake. Other hosts select their own packages.
 
 - Edit this prompt and personal skills in a worktree of `ncrmro/dotfiles` under `packages/agents/.agents/`. Keep client aliases in the same Stow package. Never point installed skills at a temporary worktree.
-- Stow links files from the canonical checkout during Home Manager activation. Existing links reflect edits immediately. New files need the checkout updated and activation run again. Stow does not pull Git changes or own every file under `~/.agents`.
-- For a missing skill, compare the checkout with `origin/main`, inspect the link with `readlink -e`, and run `ks-stow-dotfiles --check --repo "$HOME/repos/ncrmro/dotfiles" --target "$HOME" agents`. Preserve unrelated skills and report conflicts before replacing anything.
+- Stow links files from the canonical checkout during Home Manager activation. Existing links reflect edits immediately. For new files, check the local checkout and reconcile the standalone profile with `ks update client` after merge. Stow does not pull Git changes or own every file under `~/.agents`.
+- For a missing skill, compare the checkout with `origin/main`, inspect the link with `readlink -e`, and run `ks-stow-dotfiles --check --repo "$HOME/repos/ncrmro/dotfiles" --target "$HOME" agents`. This checks link conflicts only. Fleet preflight also compares selected packages with the pinned source. Preserve unrelated skills and report conflicts before replacing anything.
 
 ## Repos
 
