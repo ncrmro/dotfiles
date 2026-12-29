@@ -1,6 +1,5 @@
 {
   config,
-  pkgs,
   ...
 }:
 {
@@ -8,9 +7,6 @@
     username = "nicholas";
     homeDirectory = "/Users/nicholas";
     stateVersion = "25.05";
-    packages = [
-      pkgs.nodejs
-    ];
     sessionVariables = {
       LANG = "en_US.UTF-8";
       LC_ALL = "en_US.UTF-8";
@@ -18,7 +14,8 @@
     };
   };
 
-  keystone.terminal.ai.enable = false;
+  # CLI AI tools come from elsewhere on the work Mac.
+  dotfiles.ai.enable = false;
 
   programs.aerospace = {
     enable = true;

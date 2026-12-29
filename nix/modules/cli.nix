@@ -1,22 +1,15 @@
-# Cross-platform operator and developer CLI toolkit (Linux + macOS).
-# Single source of truth for user-space CLI tools previously split between
-# ks-config's home-manager/common/features/cli and OS-level workarounds.
+# Keystone- and cluster-independent personal developer CLI toolkit (Linux + macOS).
+# Cluster/fleet tools with locked versions (kubectl, kubelogin-oidc, helm, k9s)
+# belong to the fleet/desktop layer (e.g. ks-config / ks.systems/services).
 {
   pkgs,
   ...
 }:
 {
   programs.uv.enable = true;
-  programs.k9s.enable = true;
   programs.git.lfs.enable = true;
-  programs.awscli.enable = true;
 
   home.packages = with pkgs; [
-    # Kubernetes & cluster operator tools
-    kubectl
-    kubelogin-oidc
-    kubernetes-helm
-
     # Containers & dev environments
     lazydocker
     devenv
@@ -30,6 +23,7 @@
     # Secrets, dotfiles, docs, and network diagnostics
     sops
     stow
+    jq
     marksman
     dig
     nmap

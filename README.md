@@ -18,42 +18,47 @@ file once and the tool sees the change the next time it loads its settings.
 | --- | --- |
 | A default for every Keystone user | [ks/terminal](https://git.ncrmro.com/ks/terminal) or [ks/desktop](https://git.ncrmro.com/ks/desktop) |
 | My editable Zsh, Ghostty, editor or agent files | [packages](packages/) here |
-| My shared packages, shell defaults and desktop selections | [nix/modules](nix/modules/default.nix) here |
-| A specific machine’s monitor layout selection, agent selection, services or MCP wiring | [ks-config](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/home-manager) |
+| Which Stow packages each profile or host links | [stow.json](stow.json) here |
+| My personal CLI tools, AI coding CLIs (`pi`, `claude`, `codex`, `gemini`, `opencode`), and Home Manager modules | [nix/modules](nix/modules/default.nix) here |
+| Fleet/host wiring (Ocean MCPs, `/ocean`, cluster CLIs, hardware, GNOME dconf) | [ks-config](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/home-manager) |
 
-Use one personal profile per machine. The `terminal` module combines `base`
-(shell and Stow defaults) with `cli` (developer tools). The `desktop` module
-includes `terminal` and adds Ghostty plus the selected desktop’s packages.
-A machine with its own restricted toolkit can use `base` alone. Add the
-corresponding Keystone product module separately. The standalone flake
-exports these as `homeModules`. A fleet that already pins the products can
-import the same module set from the source tree without a second flake graph.
+Use one personal profile per machine. `standalone` combines `base` (shell,
+Stow manifest bridge, and personal AI CLIs) with `cli` (Keystone- and
+cluster-independent developer tools) and works without Keystone. `terminal`
+adds the thin `keystone` adapter on top, and `desktop` selects the desktop
+layer from `stow.json`. A machine with its own restricted toolkit can opt out
+of `dotfiles.ai` (as `unsup-macbook` does). The standalone flake exports these
+as `homeModules` and `stowManifest`, driving its own `flake.lock` independently.
 
 ## Install
 
-Install GNU Stow and `htop`. Clone this repository, then preview the individual
-file links Stow would create in your home folder:
+Install GNU Stow (and `jq` or `python3`). Clone this repository, then preview
+or apply the packages selected for your host by [stow.json](stow.json):
 
 ```shell
 git clone https://github.com/ncrmro/dotfiles.git
 cd dotfiles
-stow --dir=packages --target="$HOME" --no-folding --simulate -v htop
+./install.sh --check
+./install.sh
 ```
 
-Run the `stow` command again without `--simulate` to create the links. To
-remove them, run it with `-D` in place of `--simulate`. Stow stops if a file or
-an unrelated link is already in the way — move or back it up, then retry.
+Or pass explicit package names (e.g. `./install.sh --check agents` or
+`./install.sh agents`). To remove links for a package, run
+`stow --dir=packages --target="$HOME" --no-folding -D <package>`. Stow stops if
+a file or an unrelated link is already in the way — move or back it up, then
+retry.
 
 Review a package before linking it. `git` and `ssh` contain my identity,
 signing key, and hosts; `zsh` and `helix` expect files supplied by Keystone
 Terminal.
 
-On my NixOS desktops, [ks-config](https://git.ncrmro.com/ncrmro/ks-config)
-selects Stow packages by host. Home Manager runs separately from the OS.
-Its activation runs `ks-stow-dotfiles` against the local checkout. On hosts
-with the client updater, `ks update --client` reconciles the current user.
-It does not pull this repository. A fleet preflight can also compare selected
-packages with the locked dotfiles input. Check both revisions before rollout.
+Home Manager does not block updating this repository: `nix/modules/dotfiles.nix`
+sets `keystone.terminal.dotfiles.source = null` (no locked-source diff check)
+and reads data-only `stow.json` from the live checkout at activation time. You
+can pull, edit files, or update `stow.json` and run `./install.sh` at any time
+without waiting on `ks-config` or Home Manager. On hosts with the Keystone
+client updater, `ks update --client` reconciles Home Manager packages and links
+from the same live `stow.json`.
 
 ## What goes where
 
