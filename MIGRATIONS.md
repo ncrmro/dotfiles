@@ -17,8 +17,6 @@ Known retired paths:
 | `.config/keystone/theme-catalogs/user/royal-green/waybar.css` | `packages/themes/.config/keystone/theme-catalogs/user/royal-green/waybar.css` |
 | `.config/ghostty/config` | `packages/ghostty/.config/ghostty/config` (moved to `hyprland.ghostty` so GNOME keeps Ghostty defaults) |
 | `.config/nvim/{init.lua,lazy-lock.json,lazyvim.json,LICENSE,README.md,.neoconf.json,stylua.toml,lua/config,lua/plugins/*}` | Legacy `~/code/ncrmro/dotfiles/nvim/.config/nvim/*` (migrated to `packages/nvim/`) |
-| `.agents/skills/{t3-reorient,t3-quiesce}/{SKILL.md,agents/openai.yaml}` | `packages/agents/.agents/skills/{t3-reorient,t3-quiesce}/{SKILL.md,agents/openai.yaml}` (consolidated into `agentic-engineer`) |
-| `.{claude,codex}/skills/{t3-reorient,t3-quiesce}` and `.gemini/config/skills/{t3-reorient,t3-quiesce}` | `packages/agents/.{claude,codex}/skills/{t3-reorient,t3-quiesce}` and `packages/agents/.gemini/config/skills/{t3-reorient,t3-quiesce}` (consolidated into `agentic-engineer`) |
 
 For example, from this checkout, using GNU `realpath` (`grealpath` on macOS):
 

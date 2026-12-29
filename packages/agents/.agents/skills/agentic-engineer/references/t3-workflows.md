@@ -1,6 +1,6 @@
-# Bespoke T3 Workflows (`reorient` & `quiesce`)
+# Bespoke T3 Workflows (`reorient`, `quiesce`, & `supervisor`)
 
-Canonical home for personal T3 Code thread workflows (consolidating the former standalone `t3-reorient` and `t3-quiesce` skills into `/agentic-engineer`). Add new personal T3/operator workflows as numbered sections here and register them in `../SKILL.md`.
+Shared reference for personal T3 Code thread workflows alongside the standalone manual-only `/t3-reorient`, `/t3-quiesce`, and `/t3-supervisor` skills. Add new personal T3/operator workflows here and register them in `../SKILL.md`.
 
 **Local & GitHub source:** `~/repos/ncrmro/dotfiles/packages/agents/.agents/skills/agentic-engineer/references/t3-workflows.md` (`https://github.com/ncrmro/dotfiles`).
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "T3 Quiesce"
+  short_description: "Persist work to git-forge, offload follow-ups, and settle"
+  default_prompt: "Use $t3-quiesce to audit this thread, confirm a quiesce plan, and settle."
+policy:
+  allow_implicit_invocation: false

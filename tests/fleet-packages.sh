@@ -274,32 +274,9 @@ if [[ "${agents_check_after}" != "${agents_check_before}" ]]; then
 fi
 test -L "${agents_home}/.agents/AGENTS.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
-for retired_skill in t3-reorient t3-quiesce; do
-  assert_path_absent "retired standalone ${retired_skill} skill remains" \
-    "${repo_dir}/packages/agents/.agents/skills/${retired_skill}"
-  for skill_root in \
-    "${agents_home}/.agents/skills" \
-    "${agents_home}/.claude/skills" \
-    "${agents_home}/.codex/skills" \
-    "${agents_home}/.gemini/config/skills"; do
-    assert_path_absent "retired standalone ${retired_skill} skill installed" \
-      "${skill_root}/${retired_skill}"
-  done
-done
-for skill in agentic-engineer; do
+for skill in agentic-engineer t3-reorient t3-quiesce t3-supervisor; do
   test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
   test -L "${agents_home}/.agents/skills/${skill}/agents/openai.yaml"
-  for ref_file in \
-    quiescent-and-datalake.md \
-    t3-workflows.md \
-    foundry-ks-residents.md \
-    metrics-observability-lake.md \
-    research-product-lattice.md \
-    dags-acoustics-video-examples.md \
-    lineage-mining-and-evals.md; do
-    test -L "${agents_home}/.agents/skills/${skill}/references/${ref_file}"
-    test -f "${agents_home}/.agents/skills/${skill}/references/${ref_file}"
-  done
   for skill_root in \
     "${agents_home}/.claude/skills" \
     "${agents_home}/.codex/skills" \
@@ -316,11 +293,50 @@ for skill in agentic-engineer; do
     grep -Fxq 'disable-model-invocation: true' "${skill_root}/${skill}/SKILL.md"
     test -f "${skill_root}/${skill}/agents/openai.yaml"
     grep -Fxq '  allow_implicit_invocation: false' "${skill_root}/${skill}/agents/openai.yaml"
-    test -f "${skill_root}/${skill}/references/t3-workflows.md"
   done
 done
-rm -rf "${agents_home}"
-printf 'ok: agents skills stow contract\n'
+for ref_file in \
+  quiescent-and-datalake.md \
+  t3-workflows.md \
+  foundry-ks-residents.md \
+  metrics-observability-lake.md \
+  research-product-lattice.md \
+  dags-acoustics-video-examples.md \
+  lineage-mining-and-evals.md; do
+  test -L "${agents_home}/.agents/skills/agentic-engineer/references/${ref_file}"
+  test -f "${agents_home}/.agents/skills/agentic-engineer/references/${ref_file}"
+done
+sup_script="${agents_home}/.agents/skills/t3-supervisor/scripts/check-priorities-sha.sh"
+test -L "${sup_script}"
+test -x "${sup_script}"
+sup_test_root="${test_root}/t3-supervisor-sha-test"
+mkdir -p "${sup_test_root}"
+git init -q --bare -b main "${sup_test_root}/remote.git"
+git clone -q "${sup_test_root}/remote.git" "${sup_test_root}/writer"
+git -C "${sup_test_root}/writer" config user.email "test@example.com"
+git -C "${sup_test_root}/writer" config user.name "Test"
+printf '# Priorities v1\n' >"${sup_test_root}/writer/priorities.md"
+git -C "${sup_test_root}/writer" add priorities.md
+git -C "${sup_test_root}/writer" commit -q -m "v1"
+git -C "${sup_test_root}/writer" push -q origin main
+git clone -q "${sup_test_root}/remote.git" "${sup_test_root}/wiki"
+sup_cache="${sup_test_root}/state/priorities.sha256"
+out1="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --print-if-changed --update-cache)"
+grep -Fxq 'changed=true' <<<"${out1}"
+grep -Fxq 'source=forgejo-git' <<<"${out1}"
+grep -Fxq '# Priorities v1' <<<"${out1}"
+out2="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --print-if-changed --update-cache)"
+grep -Fxq 'changed=false' <<<"${out2}"
+! grep -Fxq '# Priorities v1' <<<"${out2}"
+printf '# Priorities v2\n' >"${sup_test_root}/writer/priorities.md"
+git -C "${sup_test_root}/writer" add priorities.md
+git -C "${sup_test_root}/writer" commit -q -m "v2"
+git -C "${sup_test_root}/writer" push -q origin main
+out3="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --print-if-changed --update-cache)"
+grep -Fxq 'changed=true' <<<"${out3}"
+grep -Fxq '# Priorities v2' <<<"${out3}"
+rm -rf "${sup_test_root}" "${agents_home}"
+printf 'ok: agents skills stow and t3-supervisor SHA contract\n'
 
 themes_dir="${repo_dir}/packages/themes/.config/keystone/theme-catalogs/user"
 theme_dirs=()
