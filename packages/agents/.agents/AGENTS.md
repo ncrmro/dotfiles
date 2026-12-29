@@ -7,6 +7,14 @@ Own a pull request through agent review, fixes, and verified merge. Follow user 
 3. Once agent review covers the current head and its blockers are cleared, enable the host's normal auto-merge or merge queue when permitted. Preserve branch protection, required checks, and human approvals. Where auto-merge is unavailable, use the normal merge path once the current head has cleared review and checks and merging is authorized.
 4. In T3, linking and watching are separate. Start the watch in the same turn you make the PR ready if it is waiting on review, CI, approval, or queue progress. If you need to start or restore a watch, read the full state and handle actionable items before calling `watch_pull_request` with `until: "merged"`, then yield. The watch persists across pushes. Keep it active while approvals or human decisions are pending and report exactly what is needed. Close out after verifying the merge or reporting that the PR closed without merging. Stop monitoring earlier if the user asks.
 
+## Workstation agent configuration
+
+On `ncrmro-workstation`, Home Manager selects the `agents` Stow package in `~/repos/ncrmro/ks-config/home-manager/ncrmro/ncrmro-workstation.nix`. Check the active generation and `/etc/keystone/home/users.json` for this user’s configured flake. Other hosts select their own packages.
+
+- Edit this prompt and personal skills in a worktree of `ncrmro/dotfiles` under `packages/agents/.agents/`. Keep client aliases in the same Stow package. Never point installed skills at a temporary worktree.
+- Stow links files from the canonical checkout during Home Manager activation. Existing links reflect edits immediately. For new files, check the local checkout and reconcile the standalone profile with `ks update client` after merge. Stow does not pull Git changes or own every file under `~/.agents`.
+- For a missing skill, compare the checkout with `origin/main`, inspect the link with `readlink -e`, and run `ks-stow-dotfiles --check --repo "$HOME/repos/ncrmro/dotfiles" --target "$HOME" agents`. This checks link conflicts only. Fleet preflight also compares selected packages with the pinned source. Preserve unrelated skills and report conflicts before replacing anything.
+
 ## Repos
 
 - Canonical checkouts live in `~/repos/<owner>/<repo>` and must always stay clean on `main`; do all work in a worktree under `~/repos/.worktrees/<owner>/<repo>/<branch>`.

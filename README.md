@@ -31,11 +31,12 @@ Review a package before linking it. `git` and `ssh` contain my identity,
 signing key, and hosts; `zsh` and `helix` expect files supplied by Keystone
 Terminal.
 
-My NixOS machines (Linux configured through the Nix package manager) handle
-this automatically: [`ks-config`](https://git.ncrmro.com/ncrmro/ks-config)
-selects packages per host, and during `ks update` Home Manager runs Keystone
-Terminal's `ks-stow-dotfiles` to link them. To link a package by hand there,
-run `./install.sh <package>`.
+On my NixOS desktops, [ks-config](https://git.ncrmro.com/ncrmro/ks-config)
+selects Stow packages by host. Home Manager runs separately from the OS.
+Its activation runs `ks-stow-dotfiles` against the local checkout. On hosts
+with the client updater, `ks update client` reconciles the current user.
+It does not pull this repository. A fleet preflight can also compare selected
+packages with the locked dotfiles input. Check both revisions before rollout.
 
 ## What goes where
 
@@ -51,7 +52,8 @@ services, portals, and secrets. If you would edit a file by hand, it belongs in
 | Linux tools | `bin` `bottom` `htop` | Linux (`bin` also carries headless GNOME units) |
 | Editors | `helix` (default), `nvim` (opt-in) | Linux and Mac |
 | Themes | `themes` (highest-precedence color overrides) | Linux and Mac |
-| Personal | `agents` (agent instructions & `agentic-engineer`, `t3-reorient`, `t3-quiesce`, `t3-supervisor` skills), `notes-sync` | Opt-in |
+| Personal | `agents` (instructions and manual skills) | Selected per host |
+| Notes | `notes-sync` | Opt-in |
 | Ghostty | `ghostty` | Hyprland only; GNOME keeps Ghostty's defaults |
 | GNOME | `gnome-extensions` | GNOME only, opt-in |
 | Hyprland | `hyprland-common`, `clipse` `satty` `walker` `wofi` | Hyprland only |
