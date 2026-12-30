@@ -32,12 +32,11 @@ Use when working on Foundry's declarative Forgejo reconciler, reusable Actions w
    - `prune_members` is not yet executed in `reconcileRepo`; member revocation is manual in v1.
    - Until `getOrgTeamsCached`/`getTeamMembersCached` cache in-flight Promises, run multi-repo Organization rollouts with `--concurrency 1` or pre-create org teams once at org scope.
 
-## 3. Quiescent Forge-Wide Indexing, Schemas & Issue/PR Templates
+## 3. Schema-first issue and PR workflows
 
-- **Attempt Quiescent forge-wide indexing & validation first:** Before hand-authoring `.forgejo/ISSUE_TEMPLATE/*.yaml`, `.forgejo/pull_request_template.md`, or cross-repo `file_refs`, query Quiescent MCP (`wiki_search` / `wiki_graph_query`) for existing canonical schemas, templates, and lineage, and use Quiescent's schema-driven toolchain (see the `quiescent` skill) rather than ad-hoc comment fences (`BEGIN:*` markers).
-- **Schema-compiled templates & validation (`USC-0022`):**
-  - Compile `.forgejo/ISSUE_TEMPLATE/*.yaml` from Draft 2020-12 `x-quiescent.issueForm` schemas (`node scripts/sync-schema-hints.mjs --sync` / `--check`) and validate against `ncrmro/foundry/schemas/forgejo/issue-form.schema.json`.
-  - Keep `.forgejo/pull_request_template.md` sections aligned with Quiescent AST extraction (`x-quiescent.extract`) and `@quiescent/graph` validation (`qgraph scan` / `qgraph snapshot` / `validateGraph`) so PRs, issues, PRDs, and RQs index cleanly across the forge.
+Consult the `quiescent` skill for AST extraction, issue forms, PR template headings,
+and the local/Actions forge index smoke test. Inspect actual repository enrollment
+and CI before claiming the templates or indexes are enforced across the fleet.
 
 ## 4. Reusable Workflows, OIDC & N2K Preflight
 
