@@ -357,6 +357,28 @@ test -x "${eval_script}"
 eval_out="$("${eval_script}" --file "${agents_home}/.agents/AGENTS.md" --skip-stow --skip-manifest)"
 grep -Fq 'PASS: AGENTS.md fast RSI check passed.' <<<"${eval_out}"
 
+for skill_root in \
+  "${agents_home}/.claude/skills" \
+  "${agents_home}/.codex/skills" \
+  "${agents_home}/.gemini/config/skills"; do
+  test -L "${skill_root}/eval-explore"
+done
+for skill_root in \
+  "${agents_home}/.agents/skills" \
+  "${agents_home}/.claude/skills" \
+  "${agents_home}/.codex/skills" \
+  "${agents_home}/.gemini/config/skills"; do
+  test -f "${skill_root}/eval-explore/SKILL.md"
+  grep -Fxq 'name: eval-explore' "${skill_root}/eval-explore/SKILL.md"
+  test -f "${skill_root}/eval-explore/scripts/eval_explore.sql"
+done
+eval_explore_test="${agents_home}/.agents/skills/eval-explore/scripts/test-eval-explore.sh"
+test -L "${eval_explore_test}"
+test -x "${eval_explore_test}"
+if command -v duckdb >/dev/null 2>&1; then
+  "${eval_explore_test}"
+fi
+
 rm -rf "${sup_test_root}" "${agents_home}"
 printf 'ok: agents skills stow, eval-agents-md.sh, and t3-supervisor SHA contract\n'
 
