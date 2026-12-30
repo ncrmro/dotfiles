@@ -1,0 +1,6 @@
+interface:
+  display_name: "T3 Governor"
+  short_description: "Drive T3 threads and PRs to shipped, closed, or cleanly deferred Foundry issues"
+  default_prompt: "Use $t3-governor to push and land green work, defer out-of-scope items into Forgejo issues, and settle completed T3 threads."
+policy:
+  allow_implicit_invocation: false
