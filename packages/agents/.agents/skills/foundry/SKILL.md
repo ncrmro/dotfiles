@@ -36,3 +36,7 @@ Use when working on Foundry's declarative Forgejo reconciler, reusable Actions w
 - Run `node --test scripts/reconcile-repos.test.mjs` (and `pnpm test:actions` when touching actions) in `ncrmro/foundry` before pushing.
 - Add a UTC changelog entry under `docs/changelog/YYYY-MM-DDTHHMMSSZ-<slug>.md` with explicit **Observability** (citing `foundry-observability-v1` when runtime/reconciler behavior changes) and **Product metrics** sections.
 - Pin `ncrmro/ks-config`'s `foundry-reconciler/kustomization.yaml` to the merged `ncrmro/foundry` commit SHA via PR.
+
+## 5. References
+
+- [Forgejo MCP, `fj`, `tea`, and Bot Dispatch Reference](references/forgejo-clis.md) — client selection, `forgejo-mcp-authorization`, `@foundry`/`@foundry-review` assignment triggers, and Forgejo 17 API/CLI quirks.

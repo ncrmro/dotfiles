@@ -82,3 +82,9 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - Check `~/repos/ncrmro/wiki/priorities.md` ([ncrmro/wiki `priorities.md`](https://git.ncrmro.com/ncrmro/wiki/src/branch/main/priorities.md)) before starting new initiatives or opening follow-up issues/PRs.
 - **One milestone out max:** Keep 1 canonical tracking issue for an initiative's `active` (or `rc`) milestone and at most 1 checklist tracker for its immediate `next` milestone; do not open implementation PRs or child issues for `next` or `parked` items.
 - **When to defer & whether to assign `@foundry`:** When out-of-scope, `next`, or `parked` work surfaces, stop expanding scope in place and file (or update) a single milestone-scoped Forgejo issue citing its `PRD-*` / `RQ-*` and stage. Use your judgment based on `priorities.md` and current milestones on whether to assign `@foundry` to active-gate work; leave `next` and `parked` issues unassigned.
+
+## Forgejo & Foundry CLIs (`fj`, `tea`, Forgejo MCP)
+
+- **Load the `foundry` skill** whenever interacting with Forgejo MCP, `fj`, or `tea` CLI (including Foundry enrollment, reconciliation, permissions, reusable Actions, or `@foundry` / `@foundry-review` bot dispatch and review).
+- **Bot review dispatch:** Assign `@foundry-review` (not merely `requested_reviewers`, and never retired `@vega`) to trigger automated Foundry PR review (`github.event.action == 'assigned'`), and confirm its native verdict covers the current PR head. Check repository policy and `priorities.md` before assigning `@foundry`.
+- **CLI / MCP fallbacks:** Query Forgejo directly when T3 omits review state or requested reviewers. If `tea actions runs view/logs` fails to decode Forgejo 17 responses, fall back to Forgejo MCP (`actions_run_read` using global `run_id`/`job_id`) or authenticated Forgejo REST API (`forgejo-mcp-authorization`, keeping its output private).
