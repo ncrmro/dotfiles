@@ -12,7 +12,7 @@ Use when working on Foundry's declarative Forgejo reconciler, reusable Actions w
 
 ## 0. Default Human Release Approval Posture (`FR-027`)
 
-- **Assign `@foundry` & draft PRs first:** Assign issues/PRs to `@foundry` for automated implementation, and **always open PRs as drafts (`--draft`)** while work is in progress or awaiting human sign-off.
+- **Use judgment on `@foundry` assignment & draft PRs first:** Check `~/repos/ncrmro/wiki/priorities.md` and the PRD milestone lifecycle (`parked` -> `next` -> `active` -> `rc`) and use your judgment when deciding whether to assign `@foundry` to well-scoped, unblocked `active`-gate work (leave `next` and `parked` issues unassigned). **Always open PRs as drafts (`--draft`)** while work is in progress or awaiting human sign-off.
 - **Undrafted PRs auto-review and auto-merge:** Under Foundry's default posture, any undrafted PR (or a draft PR when undrafted via `ready_for_review`) automatically triggers `@foundry-review` and **squash auto-merges** via `@foundry` once `@foundry-review` approves and required checks pass — unless opted out (`no-auto-merge` label, `Auto-merge: false`, `no-agent`/`no-agents`) or touching human-gated release metadata (`^(\.release/.*|cliff\.toml)$`, `release/*`) or policy/workflow/agent-guidance files.
 - **Required branch protection posture on `main`:** `required_approvals: 1`, `dismiss_stale_approvals: true`, `ignore_stale_approvals: false`, `block_on_rejected_reviews: true`, `block_on_official_review_requests: true`, `enable_merge_whitelist: false`, `enable_approvals_whitelist: false`, `default_merge_style: "squash"`, `allow_merge_commits: false`.
 
