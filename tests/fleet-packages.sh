@@ -257,10 +257,10 @@ printf '%s\n' 'existing' >"${agents_home}/.agents/skills/existing-skill/SKILL.md
 ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.claude/skills/existing-skill"
 ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.codex/skills/existing-skill"
 ln -s "${agents_home}/.agents/skills/existing-skill" "${agents_home}/.gemini/config/skills/existing-skill"
-HOME="${agents_home}" "${stow_root}/install.sh" agents
+HOME="${agents_home}" "${stow_root}/install.sh" agents agents-workstation
 agents_check_before="$(snapshot_tree "${agents_home}")"
 agents_check_output="$(
-  HOME="${agents_home}" "${stow_root}/install.sh" --check agents
+  HOME="${agents_home}" "${stow_root}/install.sh" --check agents agents-workstation
 )"
 agents_check_after="$(snapshot_tree "${agents_home}")"
 if [[ -n "${agents_check_output}" ]]; then
@@ -273,6 +273,7 @@ if [[ "${agents_check_after}" != "${agents_check_before}" ]]; then
   exit 1
 fi
 test -L "${agents_home}/.agents/AGENTS.md"
+test -L "${agents_home}/.agents/workstation.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
 for skill in agentic-engineer t3-reorient t3-quiesce t3-supervisor t3-governor; do
   test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
@@ -354,8 +355,24 @@ grep -Fxq '# Priorities v2' <<<"${out3}"
 eval_script="${agents_home}/.agents/scripts/eval-agents-md.sh"
 test -L "${eval_script}"
 test -x "${eval_script}"
-eval_out="$("${eval_script}" --file "${agents_home}/.agents/AGENTS.md" --skip-stow --skip-manifest)"
+eval_out="$("${eval_script}" --file "${agents_home}/.agents/AGENTS.md" --workstation-file "${agents_home}/.agents/workstation.md" --skip-stow --skip-manifest)"
 grep -Fq 'PASS: AGENTS.md fast RSI check passed.' <<<"${eval_out}"
+
+for skill_root in \
+  "${agents_home}/.claude/skills" \
+  "${agents_home}/.codex/skills" \
+  "${agents_home}/.gemini/config/skills"; do
+  test -L "${skill_root}/workstation-rsi"
+done
+for skill_root in \
+  "${agents_home}/.agents/skills" \
+  "${agents_home}/.claude/skills" \
+  "${agents_home}/.codex/skills" \
+  "${agents_home}/.gemini/config/skills"; do
+  test -f "${skill_root}/workstation-rsi/SKILL.md"
+  grep -Fxq 'name: workstation-rsi' "${skill_root}/workstation-rsi/SKILL.md"
+done
+test "$(wc -c < "${agents_home}/.agents/skills/workstation-rsi/SKILL.md" | tr -d '[:space:]')" -le 2048
 
 for skill_root in \
   "${agents_home}/.claude/skills" \
