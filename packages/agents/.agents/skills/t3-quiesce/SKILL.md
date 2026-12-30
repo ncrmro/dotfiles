@@ -40,10 +40,10 @@ Then give the user one compact, numbered plan they can approve in a single reply
 
 1. **Persist to git-forge context layer:** Exact files (docs, ADRs, changelogs, wiki/research notes, code), worktree/branch (`~/repos/.worktrees/<owner>/<repo>/<branch>`), checks to run, and commit/push/PR target.
 2. **Land, cross-link & close:** PRs to mark ready, auto-merge, or merge (honoring protections/reviews/holds); resolved issues and PRs to cross-link and close with evidence; canonical `main` fast-forward and worktree disposition.
-3. **Migrate to Foundry:** Exact Forgejo issue(s) to create or update (repo, title, scope, acceptance criteria, verification, and bot assignment/triage).
+3. **Migrate to Foundry (anti-task-queue filter, `RQ-0088` / `RQ-0099`):** File new Forgejo issue(s) only for concrete, actionable `active`-gate work (repo, title, scope, acceptance criteria, verification, bot assignment); route exploratory/informational chat ideas to wiki/research notes or an existing tracker (`digest`) rather than turning every idea into a task queue.
 4. **Migrate to new T3 thread(s):** Exact title, target project, `workspaceStrategy` (`origin/<default>` with `startFromOrigin: true` for independent work; local base with `startFromOrigin: false` for dependent work), and scoped prompt (referencing persisted git/forge artifacts, not this chat).
 5. **Settlement & handback:** Confirm `unwatch_pull_request` for watches we stop monitoring and `t3_thread_organize({ action: "settle" })` once steps 1–4 succeed (or note if keeping an active PR watch instead of settling immediately).
-6. **Choices needing input (if any):** Ask only decisions that materially change the outcome (e.g. merge now vs leave PR open, Foundry issue vs new thread, keep vs remove worktree).
+6. **Choices needing input (strict `ask_user` restraint, `RQ-0088` / `RQ-0098`):** Ask only irreversible, release/security-gated, or genuinely ambiguous decisions; handle reversible housekeeping (settling idle children, pruning merged worktrees) via stated defaults instead of burning human decision slots.
 
 Stop here and wait for confirmation.
 
@@ -65,4 +65,5 @@ Once confirmed, execute every approved step end-to-end without pausing for routi
    - Clickable links for every persisted doc, commit, PR, and closed/updated issue.
    - Clickable links for every Foundry issue filed/assigned and every launched T3 thread (using its verbatim `link`).
    - Any pending human/operator action (with exact canonical-checkout command where applicable).
+   - **Step-away status (`RQ-0098`):** `Clear — 0 human actions pending (safe for agentless time)` or `Action needed (<N>): <exact PR/command>`.
    - Final status: **Settled** or **Left active (blocker)**.

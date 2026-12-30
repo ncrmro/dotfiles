@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 Use when active threads and PRs are piling up and work needs to be **pushed, landed, deferred, and closed out** rather than merely audited. Where `/t3-supervisor` monitors and steers, `/t3-governor` optimizes for **net shipping throughput and closing threads** while keeping routine execution inside Software Foundry Actions (`@foundry` / `@foundry-review`) and out of `@ncrmro`'s active T3 Code context.
 
-**On-demand by default (no cron):** Do **not** call `schedule_task` unless explicitly asked. Resolve deferred T3 tools (`t3_thread_*`, `list_thread_pull_requests`, `pull_request_*`, `unwatch_pull_request`) via `tool_search` + `tool_call`, and cite every T3 thread by its verbatim `link`.
+**On-demand by default (no cron) & attention restraint (`RQ-0088`, `RQ-0098`, `RQ-0099`):** Do **not** call `schedule_task` unless explicitly asked. Silence is the default: human attention and agentless time (`[[horizons]]`) are scarce resources. Route informational/exploratory findings to quiet **`digest`** (never new issues or interruptions), only file an **`issue`** for concrete `active`-gate `warning`/`critical` fixes or scoped deliverables, and cap **`ask_user`** human gates to **3–5 top `priorities.md` decisions per pass** (suppressing unchanged head-SHA/blocker repeats into a 1-line count). Resolve deferred T3 tools (`t3_thread_*`, `list_thread_pull_requests`, `pull_request_*`, `unwatch_pull_request`) via `tool_search` + `tool_call`, and cite every T3 thread by its verbatim `link`.
 
 ## 1. Anchor to Live `priorities.md` & Reality First
 
@@ -27,7 +27,7 @@ Use when active threads and PRs are piling up and work needs to be **pushed, lan
 
 Before assigning new work to `@foundry`, check live Foundry runner and CI queue capacity across prioritized repos (via Grafana `keystone-forgejo` / `foundry-observability-v1`, Forgejo Actions runs, or `kubectl --context ocean`):
 
-1. **Check queue headroom & bot health:** Inspect waiting, running, and blocked Forgejo Actions jobs plus `@foundry` / `@foundry-review` run health. If runners are saturated or `@foundry` OIDC/infra is broken, pause new dispatches and surface the root blocker instead of piling up doomed runs.
+1. **Check queue headroom, bot health & non-dispatch restraint:** Inspect waiting, running, and blocked Forgejo Actions jobs plus `@foundry` / `@foundry-review` run health. If runners are saturated, `@foundry` OIDC/infra is broken, or dispatching would create more review/cleanup churn than human time saved (`RQ-0098`), pause new dispatches and surface the root blocker instead of piling up doomed runs.
 2. **Assign `@foundry` to high-priority `active` / `rc` issues:** Sweep open issues across prioritized repos in `priorities.md` order. For any unassigned, well-scoped, unblocked `active`-gate issue (with clear acceptance criteria and verification steps) that fits current queue headroom, assign `@foundry` so Software Foundry Actions executes it out of active T3 context.
 3. **Never assign `next` or `parked` issues** or work requiring human/sudo/OpenBao operator decisions.
 
@@ -61,6 +61,6 @@ When a thread, draft PR, or newly discovered task drifts outside `active`/`rc` s
 
 Keep the handback short and action-focused so `@ncrmro` can clear human gates in one pass:
 
-1. **Foundry Queue & Shipped Delta:** Live Foundry queue headroom/health, high-priority issues assigned to `@foundry`, high-priority PRs merged (with SHAs), issues closed/deferred, threads settled (`before → after` unsettled count), and worktrees pruned.
-2. **Human Gates Ready Now (Ordered by `priorities.md` Due Date):** Only green PRs awaiting human merge/approval, explicit product/release decisions, and exact canonical-checkout operator commands (never worktree paths, never sudo via T3).
-3. **Active Threads Still Shipping:** Verbatim `link`, current blocker/watch, and next milestone gate.
+1. **Foundry Queue & Shipped Delta:** Live Foundry queue headroom/health, high-priority issues assigned to `@foundry`, high-priority PRs merged (with SHAs), issues closed/deferred, threads settled (`before → after` unsettled count), worktrees pruned, and `human_gates_surfaced` vs. cap (`<= 5`, plus count of unchanged suppressed gates).
+2. **Human Gates Ready Now (Max 3–5, Ordered by `priorities.md` Due Date):** Only net-new or newly-unblocked green PRs awaiting human merge/approval, explicit product/release decisions, and exact canonical-checkout operator commands (never worktree paths, never sudo via T3). Collapse unchanged repeats into a 1-line suppressed note.
+3. **Active Threads Still Shipping:** Verbatim `link`, current blocker/watch, and next milestone gate (quiet digest).
