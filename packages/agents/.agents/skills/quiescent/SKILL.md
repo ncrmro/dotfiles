@@ -33,7 +33,9 @@ Never invent ad-hoc comment fences (e.g., `<!-- BEGIN:TASK -->`) for structured 
 
 ## 3. Forge-Wide Indexing, Validation & MCP Retrieval
 
-- **Local/Actions smoke:** In `ncrmro/quiescent`, run `pnpm run test:forge-index` after installing workspace dependencies. The CI fixture checks cross-org issue links from Markdown. See `examples/forgejo-wiki/indexing.md` for the optional DuckLake/RustFS ETL and Kubernetes Job. Production indexing, live Forgejo search and template enforcement have separate deployment evidence.
+**Evidence rule:** A fixture run verifies fixture extraction only. Decline claims of live indexing, connector health, template enforcement or deployment until verified against the relevant running system.
+
+- **Local/Actions smoke:** In `ncrmro/quiescent`, run `pnpm run test:forge-index` after installing workspace dependencies. The CI fixture checks cross-org issue links from Markdown. See `examples/forgejo-wiki/indexing.md` for the optional DuckLake/RustFS ETL and Kubernetes Job.
 - **Local/CI CLI (`qgraph`):** `node ~/repos/ncrmro/quiescent/packages/graph/bin/qgraph.mjs`
   - `qgraph scan <dir> --out graph.json` — scan Markdown + schemas into a validated graph.
   - `qgraph snapshot <dir> --out <out-dir> [--commit <sha>] [--branch <branch>] [--repo <name>]` — emit bitemporal snapshot artifacts.
