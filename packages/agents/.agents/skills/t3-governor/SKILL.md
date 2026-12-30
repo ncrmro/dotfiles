@@ -1,10 +1,10 @@
 ---
 name: t3-governor
 description: >-
-  Drive active T3 Code threads and open PRs to shipped, closed, or cleanly deferred state
-  anchored to Forgejo priorities.md—rebasing and landing green PRs, deferring out-of-scope
-  work into milestone-scoped Foundry issues, settling completed threads, and minimizing
-  human attention churn.
+  Drive active T3 Code threads, Foundry queues, and high-priority issues/PRs to shipped,
+  closed, or cleanly deferred state anchored to Forgejo priorities.md—evaluating runner
+  headroom, assigning @foundry to high-priority active issues, merging ready high-priority
+  PRs, deferring out-of-scope drift, settling completed threads, and minimizing human churn.
 disable-model-invocation: true
 ---
 
@@ -23,36 +23,44 @@ Use when active threads and PRs are piling up and work needs to be **pushed, lan
    - **`parked` / out-of-scope drift** → **stop and defer** immediately.
 3. Verify live forge/cluster truth (PR head SHAs, CI checks, review verdicts, Grafana/DuckLake SLIs where relevant) — never assume stale thread summaries or converged `CODEOWNERS`/branch rules.
 
-## 2. Ship Ready PRs & Unstick Active Work
+## 2. Evaluate Foundry Queue & Dispatch High-Priority Issues
 
-For each `active` / `rc` PR across unsettled threads and target repos:
+Before assigning new work to `@foundry`, check live Foundry runner and CI queue capacity across prioritized repos (via Grafana `keystone-forgejo` / `foundry-observability-v1`, Forgejo Actions runs, or `kubectl --context ocean`):
+
+1. **Check queue headroom & bot health:** Inspect waiting, running, and blocked Forgejo Actions jobs plus `@foundry` / `@foundry-review` run health. If runners are saturated or `@foundry` OIDC/infra is broken, pause new dispatches and surface the root blocker instead of piling up doomed runs.
+2. **Assign `@foundry` to high-priority `active` / `rc` issues:** Sweep open issues across prioritized repos in `priorities.md` order. For any unassigned, well-scoped, unblocked `active`-gate issue (with clear acceptance criteria and verification steps) that fits current queue headroom, assign `@foundry` so Software Foundry Actions executes it out of active T3 context.
+3. **Never assign `next` or `parked` issues** or work requiring human/sudo/OpenBao operator decisions.
+
+## 3. Merge High-Priority PRs & Unstick Active Work
+
+Sweep high-priority open PRs across prioritized repos (whether or not linked to an active T3 thread) in `priorities.md` due-date order:
 
 1. **Unstick CI & conflicts:** Rebase conflicted branches onto `origin/<default>`, fix small in-scope CI/review findings directly, or nudge the owning thread via `t3_thread_send` (`mode: "auto"`) with the exact failing check/comment. If CI skipped on an initial draft open, re-push a clean non-draft head.
 2. **Apply merge inference cleanly (per `~/.agents/AGENTS.md`):**
    - **Normal Foundry merge (default when healthy):** Let `@foundry` squash auto-merge once `@foundry-review` approves and required checks pass.
-   - **Admin squash-merge (`force_merge`):** Land verified green PRs rather than stalling T3 threads on human clicks when required CI checks are green, an independent review (or verified local validation) covers HEAD, **no** explicit user/repo hold applies (`no-auto-merge`, `Auto-merge: false`, human-merged-only repos such as `ncrmro/agents`, releases/tags, breaking changes, or sensitive security/policy/Flux paths), **and** the only remaining blocker is drifted `CODEOWNERS`, branch protection, or broken `@foundry-review` OIDC/infra.
+   - **Admin squash-merge (`force_merge`):** Land verified green high-priority PRs rather than stalling on human clicks when required CI checks are green, an independent review (or verified local validation) covers HEAD, **no** explicit user/repo hold applies (`no-auto-merge`, `Auto-merge: false`, human-merged-only repos such as `ncrmro/agents`, releases/tags, breaking changes, or sensitive security/policy/Flux paths), **and** the only remaining blocker is drifted `CODEOWNERS`, branch protection, or broken `@foundry-review` OIDC/infra.
    - **Hold for `@ncrmro`:** Never bypass explicit holds, releases/tags, breaking changes, human-merged repos, or sudo/operator boundaries — collect these into one crisp decision queue at the top of the report.
 3. **Update issues & fast-forward `main`:** Cross-link every merged PR back to its Forgejo issue (with commit SHA + verification evidence), close resolved issues, and fast-forward clean canonical `~/repos/<owner>/<repo>` checkouts on `main`.
 
-## 3. Defer Ruthlessly (Enforce One Milestone Out Max)
+## 4. Defer Ruthlessly (Enforce One Milestone Out Max)
 
 When a thread, draft PR, or newly discovered task drifts outside `active`/`rc` scope:
 
 1. **Stop expanding scope in place.** Do not keep a T3 thread open for `next` or `parked` follow-ups.
 2. **File or update one milestone-scoped Forgejo issue** citing its monotonic `PRD-NNNN` / `RQ-NNNN` / `EV-NNNN` / `USC-NNNN`, exact branch/commit/file anchors, acceptance criteria, and verification steps.
-3. **Assignment discipline:** Assign `@foundry` only for bounded, unblocked `active`-gate work that fits Foundry Actions; leave `next` and `parked` issues unassigned.
+3. **Assignment discipline:** Assign `@foundry` only for bounded, unblocked `active`-gate work that fits Foundry queue headroom; leave `next` and `parked` issues unassigned.
 4. Close or convert superseded/parked PRs cleanly with a cross-link to the tracking issue so branches do not rot.
 
-## 4. Close Out & Settle Threads (Child-First)
+## 5. Close Out & Settle Threads (Child-First)
 
 1. List unsettled threads via `t3_thread_list(allProjects: true, settled: false, includeSubagents: true)`. Exclude yourself and any other supervisory threads from self-termination.
 2. **Settle completed child threads (`parentThreadId != null`) first** after confirming their output is delivered to the parent or persisted to git/Forgejo.
 3. **Close out finished top-level threads:** Once work is merged or cleanly deferred into a Forgejo issue, unwatch completed PRs (`unwatch_pull_request`), prune merged/clean worktrees under `~/repos/.worktrees/` (never deleting a worktree bound to a running thread or with uncommitted edits), verify canonical `~/repos/<owner>/<repo>` checkouts are clean on `main`, and call `t3_thread_organize({ threadId, action: "settle" })` (or direct an active thread to run `/t3-quiesce` if chat-only context still needs persistence).
 
-## 5. Emit the Ship & Close Ledger
+## 6. Emit the Ship & Close Ledger
 
 Keep the handback short and action-focused so `@ncrmro` can clear human gates in one pass:
 
-1. **Shipped & Closed Delta:** PRs merged (with SHAs), issues closed, issues deferred/assigned to `@foundry`, threads settled (`before → after` unsettled count), and worktrees pruned.
+1. **Foundry Queue & Shipped Delta:** Live Foundry queue headroom/health, high-priority issues assigned to `@foundry`, high-priority PRs merged (with SHAs), issues closed/deferred, threads settled (`before → after` unsettled count), and worktrees pruned.
 2. **Human Gates Ready Now (Ordered by `priorities.md` Due Date):** Only green PRs awaiting human merge/approval, explicit product/release decisions, and exact canonical-checkout operator commands (never worktree paths, never sudo via T3).
 3. **Active Threads Still Shipping:** Verbatim `link`, current blocker/watch, and next milestone gate.
