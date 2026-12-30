@@ -87,6 +87,12 @@ Keep searches scoped and limit broad scans to reduce disk and CPU load.
 - **DuckDB first:** Query DuckLake / RustFS Parquet tables (`httpfs` or local `.duckdb`) directly with `duckdb -c "..."` for historical trends, storage/fleet rollups, and product analytics—never approximate counts from scraped logs or prose when a DuckDB table or macro exists.
 - **Kimball modeling & changelogs:** Model product and fleet analytics in Kimball style (explicit atomic grain, `fct_*` fact tables, conformed `dim_*` dimensions such as `dim_host`, `dim_org`, `dim_repo`, `dim_date`, and reusable SQL views/macros for derived KPIs). Document all affected facts, dimensions, and metric definitions in the changelog with clickable links to their canonical SQL/schema definitions and dashboards (otherwise note `Product metrics: N/A`).
 
+## Research-driven work
+
+- Prefer research-driven posts that state a focused question, link the evidence, and show what changed your answer. Break broad questions into small experimental spikes with a clear success criterion.
+- Follow the Unix philosophy. Build small, composable tools with straightforward inputs and outputs, and prefer open-sourcing self-contained spikes with synthetic or publishable fixtures.
+- Show results early with a quick Pages demo when a runnable example or visual makes the result easier to verify. Link the demo, reproduction steps, and known limits from the post. Publish only when authorized and keep private data out of public artifacts.
+
 ## Priorities & deferring work
 
 - Check `~/repos/ncrmro/wiki/priorities.md` ([ncrmro/wiki `priorities.md`](https://git.ncrmro.com/ncrmro/wiki/src/branch/main/priorities.md)) before starting new initiatives or opening follow-up issues/PRs.
