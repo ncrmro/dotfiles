@@ -23,6 +23,8 @@ Never invent ad-hoc comment fences (e.g., `<!-- BEGIN:TASK -->`) for structured 
 
 ## 2. Compiling Forgejo Issue Forms & PR Templates
 
+Before authoring a form, PR template or cross-repo `file_refs`, search Quiescent MCP for existing canonical schemas, templates and lineage.
+
 - **Issue forms (`x-quiescent.issueForm`):**
   - Declare root `x-quiescent.issueForm` in `schemas/<name>.schema.json` to compile `.forgejo/ISSUE_TEMPLATE/<slug>.yaml` forms (automatically excluding `audience: "agent"` fields/prompts and `agentRules`).
   - Sync and verify with `node scripts/sync-schema-hints.mjs --sync` and `--check` (see `~/repos/ncrmro/wiki/scripts/sync-schema-hints.mjs`).
@@ -33,6 +35,9 @@ Never invent ad-hoc comment fences (e.g., `<!-- BEGIN:TASK -->`) for structured 
 
 ## 3. Forge-Wide Indexing, Validation & MCP Retrieval
 
+**Evidence rule:** A fixture run verifies fixture extraction only. Decline claims of live indexing, connector health, template enforcement or deployment until verified against the relevant running system.
+
+- **Local/Actions smoke:** In `ncrmro/quiescent`, run `pnpm run test:forge-index` after installing workspace dependencies. The CI fixture checks cross-org issue links from Markdown. See `examples/forgejo-wiki/indexing.md` for the optional DuckLake/RustFS ETL and Kubernetes Job.
 - **Local/CI CLI (`qgraph`):** `node ~/repos/ncrmro/quiescent/packages/graph/bin/qgraph.mjs`
   - `qgraph scan <dir> --out graph.json` — scan Markdown + schemas into a validated graph.
   - `qgraph snapshot <dir> --out <out-dir> [--commit <sha>] [--branch <branch>] [--repo <name>]` — emit bitemporal snapshot artifacts.
