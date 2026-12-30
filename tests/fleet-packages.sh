@@ -350,8 +350,15 @@ git -C "${sup_test_root}/writer" push -q origin main
 out3="$("${sup_script}" --repo "${sup_test_root}/wiki" --cache "${sup_cache}" --print-if-changed --update-cache)"
 grep -Fxq 'changed=true' <<<"${out3}"
 grep -Fxq '# Priorities v2' <<<"${out3}"
+
+eval_script="${agents_home}/.agents/scripts/eval-agents-md.sh"
+test -L "${eval_script}"
+test -x "${eval_script}"
+eval_out="$("${eval_script}" --file "${agents_home}/.agents/AGENTS.md" --skip-stow --skip-manifest)"
+grep -Fq 'PASS: AGENTS.md fast RSI check passed.' <<<"${eval_out}"
+
 rm -rf "${sup_test_root}" "${agents_home}"
-printf 'ok: agents skills stow and t3-supervisor SHA contract\n'
+printf 'ok: agents skills stow, eval-agents-md.sh, and t3-supervisor SHA contract\n'
 
 themes_dir="${repo_dir}/packages/themes/.config/keystone/theme-catalogs/user"
 theme_dirs=()
