@@ -23,7 +23,7 @@ Live ablation against ncrmro/agents fact-suites (uses Client-Name: evals):
 Options:
   --file <path>        Candidate AGENTS.md (default: ./packages/agents/.agents/AGENTS.md if present, else ~/.agents/AGENTS.md)
   --live               Run live no-skill vs with-skill ablation via ~/repos/ncrmro/agents/scripts/eval-recall.mjs
-  --suite <ids>        Comma-separated fact-suite IDs (default: governance,foundry-agentic-forge,operator-sudo-termius-scoped-dev-rbac)
+  --suite <ids>        Comma-separated fact-suite IDs (default: governance-recall,foundry-agentic-forge,operator-sudo-termius-scoped-dev-rbac,maslow-proactive-restraint)
   --arms <arms>        Comma-separated arms (default: no-skill,with-skill)
   --model <model>      Gateway model (default: personal/workstation/qwen3-14b)
   --k <int>            Interleaved trials (default: 3)
@@ -41,7 +41,7 @@ EOF
 
 candidate=""
 mode="check"
-suites="governance,foundry-agentic-forge,operator-sudo-termius-scoped-dev-rbac"
+suites="governance-recall,foundry-agentic-forge,operator-sudo-termius-scoped-dev-rbac,maslow-proactive-restraint"
 arms="no-skill,with-skill"
 model="personal/workstation/qwen3-14b"
 k_trials="3"
@@ -134,6 +134,7 @@ fi
 
 required_headings=(
   "## Progressive disclosure & shared context"
+  "## Presenting data, personas & first-principles analysis"
   "## Pull requests"
   "## Repos"
   "## Sudo"
