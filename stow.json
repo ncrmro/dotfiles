@@ -29,6 +29,7 @@
   "hosts": {
     "ncrmro-workstation": [
       "agents",
+      "agents-workstation",
       "hyprland-workstation"
     ],
     "ncrmro-laptop": [

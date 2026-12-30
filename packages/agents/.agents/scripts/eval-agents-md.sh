@@ -29,7 +29,8 @@ Options:
   --k <int>            Interleaved trials (default: 3)
   --warmup <int>       Warmup trials (default: 1)
   --out <dir>          Output directory for ATIF + conclusion.json
-  --max-bytes <int>    Succinctness gate max bytes (default: 20480)
+  --max-bytes <int>    Succinctness gate max bytes (default: 10240)
+  --workstation-file <p> Optional host overlay workstation.md to validate (default: auto-detect)
   --dotfiles-repo <p>  Path to ncrmro/dotfiles (default: ~/repos/ncrmro/dotfiles)
   --agents-repo <p>    Path to ncrmro/agents (default: ~/repos/ncrmro/agents)
   --skip-stow          Skip dotfiles install.sh --check agents
@@ -46,7 +47,9 @@ model="personal/workstation/qwen3-14b"
 k_trials="3"
 warmup_trials="1"
 out_dir=""
-max_bytes="20480"
+max_bytes="10240"
+workstation_file=""
+workstation_max_bytes="3072"
 dotfiles_repo="${HOME}/repos/ncrmro/dotfiles"
 agents_repo="${HOME}/repos/ncrmro/agents"
 skip_stow="false"
@@ -80,6 +83,9 @@ while [[ $# -gt 0 ]]; do
     --max-bytes)
       [[ $# -ge 2 ]] || { printf 'error: --max-bytes requires an integer\n' >&2; exit 2; }
       max_bytes="$2"; shift 2 ;;
+    --workstation-file)
+      [[ $# -ge 2 ]] || { printf 'error: --workstation-file requires a path\n' >&2; exit 2; }
+      workstation_file="$2"; shift 2 ;;
     --dotfiles-repo)
       [[ $# -ge 2 ]] || { printf 'error: --dotfiles-repo requires a path\n' >&2; exit 2; }
       dotfiles_repo="$2"; shift 2 ;;
@@ -127,8 +133,8 @@ if [[ "${bytes}" -gt "${max_bytes}" ]]; then
 fi
 
 required_headings=(
+  "## Progressive disclosure & shared context"
   "## Pull requests"
-  "## Workstation agent configuration"
   "## Repos"
   "## Sudo"
   "## Priorities & deferring work"
@@ -141,8 +147,37 @@ for heading in "${required_headings[@]}"; do
   fi
 done
 
+if [[ -z "${workstation_file}" ]]; then
+  candidate_dir="$(cd "$(dirname "${candidate}")" && pwd -P)"
+  sibling_ws="${candidate_dir}/../../agents-workstation/.agents/workstation.md"
+  if [[ -f "${sibling_ws}" ]]; then
+    workstation_file="${sibling_ws}"
+  elif [[ -f "${HOME}/.agents/workstation.md" ]]; then
+    workstation_file="${HOME}/.agents/workstation.md"
+  fi
+fi
+
+if [[ -n "${workstation_file}" ]]; then
+  if [[ ! -f "${workstation_file}" || ! -s "${workstation_file}" ]]; then
+    printf 'FAIL: workstation overlay missing or empty: %s\n' "${workstation_file}" >&2
+    exit 1
+  fi
+  ws_bytes="$(wc -c < "${workstation_file}" | tr -d '[:space:]')"
+  printf 'workstation_overlay=%s bytes=%s max_bytes=%s\n' \
+    "${workstation_file}" "${ws_bytes}" "${workstation_max_bytes}"
+  if [[ "${ws_bytes}" -gt "${workstation_max_bytes}" ]]; then
+    printf 'FAIL: workstation.md exceeds budget (%s > %s bytes)\n' \
+      "${ws_bytes}" "${workstation_max_bytes}" >&2
+    exit 1
+  fi
+fi
+
 if [[ "${skip_stow}" != "true" && -x "${dotfiles_repo}/install.sh" ]]; then
-  stow_out="$("${dotfiles_repo}/install.sh" --check agents 2>&1)" || {
+  stow_pkgs=(agents)
+  if [[ -d "${dotfiles_repo}/packages/agents-workstation" ]]; then
+    stow_pkgs+=(agents-workstation)
+  fi
+  stow_out="$("${dotfiles_repo}/install.sh" --check "${stow_pkgs[@]}" 2>&1)" || {
     printf 'FAIL: dotfiles Stow check failed:\n%s\n' "${stow_out}" >&2
     exit 1
   }
