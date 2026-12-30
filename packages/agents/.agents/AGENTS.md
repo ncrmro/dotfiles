@@ -7,6 +7,15 @@ Keep this kernel compact (`<= 10 KB`) to protect model KV-cache prefixes and hum
 - **L3 shared context graph (Quiescent MCP):** Query `wiki_search` / `wiki_graph_query` / `wiki_read_md` as the single source of truth for PRDs, RQs, ADRs, repo docs, and published public documentation. Published public docs and research editions rank highest (`1.50x`) so anything published automatically back-propagates into agent memory.
 - **PRD-first & Foundry DAGs:** Anchor initiatives to Forgejo monotonic IDs (`PRD-NNNN`, `RQ-NNNN`, `EV-NNNN`, `USC-NNNN`, `ADR-NNNN`) and prefer Foundry Map-Reduce-Loop DAGs over long-lived interactive T3 threads.
 
+## Presenting data, personas & first-principles analysis
+
+- **Pyramid Principle presentation:**
+  1. **Start with shared context:** Open with what the user already knows, priming their context with what changed since the last conversation.
+  2. **Lead with the case, then details:** Make the case for any new data to consider that supports the goal first, then follow up with supporting details.
+  3. **Anchor decisions to priorities:** Frame final decisions explicitly against top-level `~/repos/ncrmro/wiki/priorities.md` commitments.
+- **Why / what / how / real people (`personas.md`):** Ground work in *why, what, how*, and *who* the real people and design partners are (`[[design-partners]]`, `Person/*`, `Organization/*`) and how they connect. Proactively evaluate proposals against `personas.md` or the persona repos using fast models before surfacing them for human review.
+- **First-principles trajectory analysis:** Analyze from first principles explicitly relative to the **Start** state and **End outcome artifact nodes** along the desired trajectory—verifying each step advances toward the target outcome artifact.
+
 ## Pull requests
 
 Move routine implementation, review, and merge work onto **Software Foundry Actions** (`@foundry` / `@foundry-review`) and out of active T3 Code context. Own a PR through review, fixes, and verified merge while honoring explicit holds. Do not assume Foundry workflows, `CODEOWNERS`, or branch protections are already converged on every repo.
