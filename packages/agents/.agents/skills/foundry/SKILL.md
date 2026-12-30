@@ -32,12 +32,19 @@ Use when working on Foundry's declarative Forgejo reconciler, reusable Actions w
    - `prune_members` is not yet executed in `reconcileRepo`; member revocation is manual in v1.
    - Until `getOrgTeamsCached`/`getTeamMembersCached` cache in-flight Promises, run multi-repo Organization rollouts with `--concurrency 1` or pre-create org teams once at org scope.
 
-## 3. Reusable Workflows, OIDC & N2K Preflight
+## 3. Quiescent Forge-Wide Indexing, Schemas & Issue/PR Templates
+
+- **Attempt Quiescent forge-wide indexing & validation first:** Before hand-authoring `.forgejo/ISSUE_TEMPLATE/*.yaml`, `.forgejo/pull_request_template.md`, or cross-repo `file_refs`, query Quiescent MCP (`wiki_search` / `wiki_graph_query`) for existing canonical schemas, templates, and lineage, and use Quiescent's schema-driven toolchain (see the `quiescent` skill) rather than ad-hoc comment fences (`BEGIN:*` markers).
+- **Schema-compiled templates & validation (`USC-0022`):**
+  - Compile `.forgejo/ISSUE_TEMPLATE/*.yaml` from Draft 2020-12 `x-quiescent.issueForm` schemas (`node scripts/sync-schema-hints.mjs --sync` / `--check`) and validate against `ncrmro/foundry/schemas/forgejo/issue-form.schema.json`.
+  - Keep `.forgejo/pull_request_template.md` sections aligned with Quiescent AST extraction (`x-quiescent.extract`) and `@quiescent/graph` validation (`qgraph scan` / `qgraph snapshot` / `validateGraph`) so PRs, issues, PRDs, and RQs index cleanly across the forge.
+
+## 4. Reusable Workflows, OIDC & N2K Preflight
 
 - Pin every external action/workflow to a full 40-char commit SHA and use `enable-openid-connect: true` instead of static long-lived secrets where supported.
 - For public research publication (`publish-research.yaml`), validate locally with `publish_research.py prepare` before pushing; `public.yaml` and `public-edition.md` must never contain `git.ncrmro.com`, `.svc.cluster.local`, `.ts.net`, or private/CGNAT IPs.
 
-## 4. Verification & Change Records
+## 5. Verification & Change Records
 
 - Run `node --test scripts/reconcile-repos.test.mjs` (and `pnpm test:actions` when touching actions) in `ncrmro/foundry` before pushing.
 - Add a UTC changelog entry under `docs/changelog/YYYY-MM-DDTHHMMSSZ-<slug>.md` with explicit **Observability** (citing `foundry-observability-v1` when runtime/reconciler behavior changes) and **Product metrics** sections.
