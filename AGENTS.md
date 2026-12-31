@@ -9,8 +9,9 @@ this repository via locked-source diff checks (`keystone.terminal.dotfiles.sourc
 remains `null`).
 
 `stow.json` is the single source of truth for Stow package selection across
-terminal, Linux, desktop, Hyprland, and per-host layers (including `agents` on
-`ncrmro-workstation`). Both `./install.sh` and Home Manager activation read the
+terminal, Linux, desktop, Hyprland, and per-host layers (personal `.agents`
+instructions and skills live in `ncrmro/agents` and sync via
+`scripts/sync-workstation-agents.sh`, not here). Both `./install.sh` and Home Manager activation read the
 live checkout's `stow.json` directly as data (never executing mutable checkout
 scripts during Home Manager activation), so users can pull, edit, add, or
 remove Stow packages and re-stow at any time without waiting on `ks-config` or

@@ -17,6 +17,7 @@ Known retired paths:
 | `.config/keystone/theme-catalogs/user/royal-green/waybar.css` | `packages/themes/.config/keystone/theme-catalogs/user/royal-green/waybar.css` |
 | `.config/ghostty/config` | `packages/ghostty/.config/ghostty/config` (moved to `hyprland.ghostty` so GNOME keeps Ghostty defaults) |
 | `.config/nvim/{init.lua,lazy-lock.json,lazyvim.json,LICENSE,README.md,.neoconf.json,stylua.toml,lua/config,lua/plugins/*}` | Legacy `~/code/ncrmro/dotfiles/nvim/.config/nvim/*` (migrated to `packages/nvim/`) |
+| `.agents/{AGENTS.md,workstation.md,scripts/eval-agents-md.sh,skills/*}`, `.claude/skills/*`, `.codex/skills/*`, `.gemini/config/skills/*` | `packages/agents/` and `packages/agents-workstation/` (consolidated into `ncrmro/agents`; run `~/repos/ncrmro/agents/scripts/sync-workstation-agents.sh` to migrate and prune retired links) |
 
 For example, from this checkout, using GNU `realpath` (`grealpath` on macOS):
 

@@ -227,7 +227,8 @@
               builtins.elem "ghostty" desktopHome.config.dotfiles.packages
               && !(builtins.elem "ghostty" linuxHome.config.dotfiles.packages)
               && builtins.elem "zsh" linuxHome.config.dotfiles.packages
-              && builtins.elem "agents" workstationHome.config.dotfiles.packages
+              && !(builtins.elem "agents" workstationHome.config.dotfiles.packages)
+              && !(builtins.elem "agents-workstation" workstationHome.config.dotfiles.packages)
               && builtins.elem "hyprland-workstation" workstationHome.config.dotfiles.packages
               && workstationHome.config.dotfiles.packages == lib.unique workstationHome.config.dotfiles.packages
               && allStowPackagesExist desktopHome
