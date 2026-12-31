@@ -1,6 +1,0 @@
-interface:
-  display_name: "T3 Supervisor"
-  short_description: "Supervise T3 threads child-first against priorities.md and surface human gates"
-  default_prompt: "Use $t3-supervisor to run a single child-first supervision pass against priorities.md without creating a cron job."
-policy:
-  allow_implicit_invocation: false

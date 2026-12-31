@@ -17,7 +17,8 @@ file once and the tool sees the change the next time it loads its settings.
 | Change | Edit |
 | --- | --- |
 | A default for every Keystone user | [ks/terminal](https://git.ncrmro.com/ks/terminal) or [ks/desktop](https://git.ncrmro.com/ks/desktop) |
-| My editable Zsh, Ghostty, editor or agent files | [packages](packages/) here |
+| My editable Zsh, Ghostty, or editor files | [packages](packages/) here |
+| Personal/shared `.agents` instructions & skills | [ncrmro/agents](https://git.ncrmro.com/ncrmro/agents) (`scripts/sync-workstation-agents.sh`) |
 | Which Stow packages each profile or host links | [stow.json](stow.json) here |
 | My personal CLI tools, AI coding CLIs (`pi`, `claude`, `codex`, `gemini`, `opencode`), and Home Manager modules | [nix/modules](nix/modules/default.nix) here |
 | Fleet/host wiring (Ocean MCPs, `/ocean`, cluster CLIs, hardware, GNOME dconf) | [ks-config](https://git.ncrmro.com/ncrmro/ks-config/src/branch/main/home-manager) |
@@ -74,7 +75,6 @@ services, portals, and secrets. If you would edit a file by hand, it belongs in
 | Linux tools | `bin` `bottom` `htop` | Linux (`bin` also carries headless GNOME units) |
 | Editors | `helix` (default), `nvim` (opt-in) | Linux and Mac |
 | Themes | `themes` (highest-precedence color overrides) | Linux and Mac |
-| Personal | `agents` (instructions and manual skills) | Selected per host |
 | Notes | `notes-sync` | Opt-in |
 | Ghostty | `ghostty` | Hyprland only; GNOME keeps Ghostty's defaults |
 | GNOME | `gnome-extensions` | GNOME only, opt-in |
@@ -123,7 +123,7 @@ come from Nix on `PATH`. Its mutable plugin lockfile lives at
 - Under Hyprland, only `ghostty-hyprland` loads `hyprland.ghostty`. Anything
   that starts `ghostty` directly — including D-Bus activation, `wofi`, and some
   menus — uses native defaults.
-- Top-level `claude/`, `git/`, `ruby/`, and `zsh/` are legacy. New work belongs
+- Top-level `git/`, `ruby/`, and `zsh/` are legacy. New work belongs
   under `packages/`.
 
 ## More
