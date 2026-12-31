@@ -27,5 +27,5 @@ Host-specific rules stowed by `packages/agents-workstation` onto `ncrmro-worksta
 - Keep sub-agent and worker threads tightly scoped; recommend a new thread for adjacent initiatives instead of expanding scope in place.
 - Roll routine implementation, review, and merge work onto Foundry bots (`codex-subscription`).
 - Before settling, cross-link and close resolved issues/PRs (or state why any stay open).
-- For operator commands in `ncrmro/ks-config` (`reconfigure-ocean.py`, `ks update`, `ocean-admin-apply`), merge the PR to `main` first and instruct running from clean canonical `~/repos/ncrmro/ks-config` — never a worktree.
+- For Ocean/fleet updates in `ncrmro/ks-config` (OS, OpenBao vault reconfigure/vend, and Flux/K8s services), merge the PR to `main` first and hand off `ks update ocean` (or `ks update --services-only ocean` for OpenBao/K8s-only changes) from clean canonical `~/repos/ncrmro/ks-config` — never raw `./bin/deploy`, `reconfigure-ocean.py`, `ocean-admin-apply`, or a worktree.
 - Run adversarial reviews asynchronously after reporting completion.
