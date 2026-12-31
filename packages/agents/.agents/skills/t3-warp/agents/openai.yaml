@@ -1,0 +1,6 @@
+interface:
+  display_name: "T3 Warp"
+  short_description: "Direct push-to-prod across Ocean K8s, NixOS, containerd & workerd, with Git backfill and thread/worktree cleanup"
+  default_prompt: "Use $t3-warp to synthesize active thread goals, push and verify live state immediately via ocean-admin/NixOS/containerd/workerd, backfill Git cleanly, and offer to prune worktrees and settle finished threads."
+policy:
+  allow_implicit_invocation: false
