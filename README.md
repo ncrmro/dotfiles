@@ -123,7 +123,7 @@ come from Nix on `PATH`. Its mutable plugin lockfile lives at
 - Under Hyprland, only `ghostty-hyprland` loads `hyprland.ghostty`. Anything
   that starts `ghostty` directly — including D-Bus activation, `wofi`, and some
   menus — uses native defaults.
-- Top-level `claude/`, `git/`, `ruby/`, and `zsh/` are legacy. New work belongs
+- Top-level `git/`, `ruby/`, and `zsh/` are legacy. New work belongs
   under `packages/`.
 
 ## More
