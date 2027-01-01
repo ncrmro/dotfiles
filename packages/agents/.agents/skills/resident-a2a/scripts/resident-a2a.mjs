@@ -189,7 +189,8 @@ async function main() {
         boost_favorites: opts.boostFavorites,
       },
     }),
-    signal: AbortSignal.timeout(90_000),
+    // Give Ocean Envoy time to return its own 15m30s deadline response.
+    signal: AbortSignal.timeout(16 * 60_000),
   });
 
   const payload = await res.json().catch(() => null);
