@@ -30,6 +30,7 @@ Move routine implementation, review, and merge work onto **Software Foundry Acti
 
 ## Repos
 
+- **Forgejo first:** Always prefer creating issues on Forgejo (`git.ncrmro.com` / `fj`) rather than public GitHub unless explicitly noted otherwise.
 - Keep canonical checkouts in `~/repos/<owner>/<repo>` clean on `main`; do all work in a worktree under `~/repos/.worktrees/<owner>/<repo>/<branch>`.
 - Use Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `chore`, plus `spike/<slug>`) for branches, commits, and PR titles. Never publish a release or mark a breaking change without explicit human confirmation.
 - Fleet NixOS and Kubernetes config lives in `~/repos/ncrmro/ks-config` ([ncrmro/ks-config](https://git.ncrmro.com/ncrmro/ks-config)).
