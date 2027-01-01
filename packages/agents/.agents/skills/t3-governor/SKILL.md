@@ -18,7 +18,11 @@ Use when active threads and PRs are piling up and work needs to be **pushed, lan
 
 **Never execute implementation, local builds or flake checks, file edits, or PR babysitting in the governor thread.** The governor handles only orchestration, prioritization, synthesis, and adversarial review dispatch. Read live state to make orchestration decisions.
 
-**Always route execution to a dedicated top-level thread (`t3_thread_launch`) or subagent thread (`delegate_task`).** Use a top-level thread for work that needs to watch a PR through merge. Prefer `gpt-6.2-sol` with `serviceTier: "ultrafast"` for routine fixes, CI debugging, and PR landing, including merges. Hand follow-ups to the owning execution thread. This boundary also applies when a fix is small, a PR is ready, or Foundry is unavailable.
+**Always route execution to a dedicated top-level thread (`t3_thread_launch`) or subagent thread (`delegate_task`).** Use a top-level thread for work that needs to watch a PR through merge. Hand follow-ups to the owning execution thread. This boundary also applies when a fix is small, a PR is ready, or Foundry is unavailable.
+
+- **Scouting:** Use Sol Ultrafast (`gpt-6.2-sol` with `serviceTier: "ultrafast"`) to survey live state, triage CI failures, and identify the smallest next step. Use it for routine PR landing and merges.
+- **Implementation:** Use Neon for code or file changes, including fixes identified during scouting.
+- **Adversarial review:** Dispatch independent reviews to Astra, Fable, and Neon. Use a separate Neon thread from the implementer. Give each reviewer the same scope and commit, then synthesize their findings in the governor thread.
 
 ## 1. Anchor to Live `priorities.md` & Reality First
 
