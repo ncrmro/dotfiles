@@ -37,16 +37,22 @@ Move routine implementation, review, and merge work onto **Software Foundry Acti
 
 ## Sudo
 
-- Never use T3 to request sudo access or a sudo password, including via `request_secret`. Never collect or relay the user's sudo password.
-- If an authorized command requires interactive sudo, give the user the exact command and working directory to run in their own terminal, then resume verification after they confirm.
+- Never use T3 to request sudo access or a sudo password (including `request_secret`), or collect/relay it.
+- For interactive sudo commands, give the exact command and working directory for the user's terminal and attach a proactive T3 wait (`needsUserAction: true`) below so T3 wakes you on completion.
 
 ## Ocean Kubernetes
 
-- Pass the context explicitly on provisioned hosts (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`):
-  - `kubectl --context ocean …`: read-only (`view`).
-  - `kubectl --context ocean-admin …`: non-sudo Kanidm OIDC `cluster-admin` (preferred; refresh with `~/repos/ncrmro/ks-config/bin/ocean-admin-kubeconfig --login`).
-  - `sudo kubectl --context ocean …`: fallback `cluster-admin` when OIDC is unavailable.
-- **Event-driven waits:** Never poll in a `sleep` loop. Use `kubectl --context ocean wait --for=... --timeout=10m` or a bounded `kubectl --context ocean get <resource> --watch-only`.
+- Pass context explicitly (`ocean`, `ncrmro-laptop`, `ncrmro-workstation`): `kubectl --context ocean …` (read-only), `kubectl --context ocean-admin …` (preferred Kanidm OIDC `cluster-admin`; refresh via `~/repos/ncrmro/ks-config/bin/ocean-admin-kubeconfig --login`), `sudo kubectl --context ocean …` (fallback).
+- Never poll in a foreground `sleep` loop; use proactive T3 waits below.
+
+## Proactive waits in T3 Code (`ks update`, `kubectl`, `fj`)
+
+Never block in a `sleep` loop, promise *"I'll check back in 60s"*, or ask the user to watch a URL / *"tell me when it finishes"*. Attach a non-blocking wait for the exact completion condition and **end your turn** so T3 shows the thread as waiting and wakes you to verify and ping the user when done:
+
+- **Mechanism:** Launch an event-driven/bounded background watcher (`WaitMsBeforeAsync: 500` on Antigravity; `run_in_background: true`/`Monitor` on Claude), call `t3_background_wait(taskIds: ["<id>"])`, and end your turn. Set `needsUserAction: true` **only** when the user must act to unblock it (`ks update`, `sudo`, sign-in; if rejected, state the action in your reply and call without it). Never mark dev servers (`waiting: false` clears) or use `schedule_task` (cron) for one-off waits.
+- **`fj` / Forgejo & GitHub:** Use `watch_pull_request` (`until: "merged"` or `"checks"`) for open PRs. For non-PR Actions runs (`main` deploys, `fj actions dispatch` / `fj actions tasks -r <owner>/<repo>`), run a bounded background watcher (`fj pr status <id> --wait` or API/`fj actions tasks` until terminal) + `t3_background_wait`.
+- **`kubectl` & Flux:** Watch rollouts, Jobs, ExternalSecrets, or Flux resources in the background with `kubectl --context ocean wait --for=... --timeout=10m`, `rollout status --timeout=10m`, or bounded `get <res> --watch-only` + `t3_background_wait`.
+- **`ks update` & operator handoffs:** Before handing off `ks update [ocean|--services-only ocean]` or `sudo kubectl` (from clean canonical `~/repos/ncrmro/ks-config`), start a read-only background watcher for its target outcome (`kubectl --context ocean wait`/`rollout status`, host generation/readiness, or `ks update --wait-ci`), call `t3_background_wait(..., needsUserAction: true)`, give the exact command, and end your turn.
 
 ## Observability & product metrics
 
