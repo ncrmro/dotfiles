@@ -12,9 +12,9 @@ Use this skill from any local agent (`pi`, `claude`, `codex`, `gemini`, `antigra
 
 ## Prerequisites & Auth
 
-- Authenticates automatically with your enrolled workstation Kanidm `pi-cli` token via `kanidm-device-token pi-cli` against `https://wiki.ncrmro.com/a2a/<bot>` (Tailscale + Envoy `SecurityPolicy`).
+- Authenticates automatically with your enrolled workstation Kanidm `pi-cli` token via `kanidm-device-token pi-cli` against `https://dash.ncrmro.com/a2a/<bot>` (Tailscale + Envoy `SecurityPolicy`).
 - Optional overrides:
-  - `RESIDENT_A2A_BASE_URL` (default `https://wiki.ncrmro.com/a2a`)
+  - `RESIDENT_A2A_BASE_URL` (default `https://dash.ncrmro.com/a2a`)
   - `RESIDENT_A2A_TOKEN` (explicit bearer token for local/port-forwarded testing)
 
 ## Usage
