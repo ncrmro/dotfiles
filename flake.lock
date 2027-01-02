@@ -266,11 +266,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798226895,
-        "narHash": "sha256-xD9EqObhW9OwRSzlOSotb5jEcIYCOJVOpg1ad24F99I=",
+        "lastModified": 1798680326,
+        "narHash": "sha256-FcH+GbAP3TjFqerYNSXpmhTJ4M4pu+IZh4sRFx91KbQ=",
         "ref": "main",
-        "rev": "90ebb07d622dcd4b25293c40572c97eb089def23",
-        "revCount": 35,
+        "rev": "8617ef4af5a07b1d74a425fe3d36efccd49464d6",
+        "revCount": 41,
         "type": "git",
         "url": "ssh://forgejo@git.ncrmro.com:2222/ks/terminal.git"
       },
