@@ -27,7 +27,7 @@ function requireValue(argv, idx, flag) {
 function parseArgs(argv) {
   const opts = {
     agent: 'vega',
-    baseUrl: process.env.RESIDENT_A2A_BASE_URL || 'https://dash.ncrmro.com/a2a',
+    baseUrl: process.env.RESIDENT_A2A_BASE_URL || 'https://agent-router.ncrmro.com/a2a',
     message: '',
     contextId: `local-${hostname()}-${Date.now()}`,
     mode: 'pi',
