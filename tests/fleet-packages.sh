@@ -275,7 +275,7 @@ fi
 test -L "${agents_home}/.agents/AGENTS.md"
 test -L "${agents_home}/.agents/workstation.md"
 test -f "${agents_home}/.agents/skills/existing-skill/SKILL.md"
-for skill in agentic-engineer t3-reorient t3-quiesce t3-supervisor t3-governor; do
+for skill in agentic-engineer t3-reorient t3-quiesce t3-supervisor t3-governor t3-warp; do
   test -L "${agents_home}/.agents/skills/${skill}/SKILL.md"
   test -L "${agents_home}/.agents/skills/${skill}/agents/openai.yaml"
   for skill_root in \
